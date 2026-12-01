@@ -1,0 +1,24 @@
+{
+  "model": "sorush_ql_hyperopt",
+  "baseline": {
+    "rmse": 461.5663677499052,
+    "mae": 185.21568258970794,
+    "r2": 0.9830789291840255,
+    "mape": 1.861696508654517
+  },
+  "final": {
+    "rmse": 465.54878806902815,
+    "mae": 173.31824796038916,
+    "r2": 0.9827856776407211,
+    "mape": 1.7271214170946056
+  },
+  "best_config": {
+    "n_estimators": 800,
+    "max_depth": 8,
+    "learning_rate": 0.03,
+    "reg_lambda": 1,
+    "min_child_weight": 3
+  },
+  "improved": false,
+  "val_r2": 0.9586573288265193
+}

@@ -1,0 +1,23 @@
+{
+  "model": "rul_turbofan_hyperopt",
+  "baseline": {
+    "rmse": 18.173744157292973,
+    "mae": 13.056961955304969,
+    "r2": 0.8087377433161482,
+    "mape": 26.314885738602058
+  },
+  "final": {
+    "rmse": 18.44334487160747,
+    "mae": 13.465931093381066,
+    "r2": 0.8030210445229624,
+    "mape": 27.588587635043478
+  },
+  "best_config": {
+    "n_estimators": 150,
+    "max_depth": 3,
+    "learning_rate": 0.12,
+    "min_samples_leaf": 5
+  },
+  "improved": false,
+  "val_neg_mse": -357.32533933781957
+}

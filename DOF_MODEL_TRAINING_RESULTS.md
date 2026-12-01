@@ -5,7 +5,7 @@
 
 ## Summary verdict
 
-Three existing-model training experiments were executed on newly acquired real oilfield data, plus one permitted feature-representation improvement (5c-2). The first three did **not** improve over their existing baselines; the 5c-2 windowed-feature variant achieved a **measurable 12× recall improvement** of M-01 on real 3W oilfield data (over the raw-sensor run), though it still does not beat the Pump baseline. All results are reported honestly, including failures. The overall finding stands: the existing DOF models do **not** generalize to the new real oilfield datasets without per-domain recalibration, which directly informs the TRL-5 assessment.
+Three existing-model training experiments were executed on newly acquired real oilfield data, plus one permitted feature-representation improvement (5c-2) and a hyperparameter-optimization cycle (5d) over the remaining existing models. The first three did **not** improve over their existing baselines; the 5c-2 windowed-feature variant achieved a **measurable 12× recall improvement** of M-01 on real 3W oilfield data (over the raw-sensor run), though it still does not beat the Pump baseline; the 5d cycle produced one further improvement — **bearing fault classification (LightGBM hyperparameter optimization)**. All results are reported honestly, including failures. The overall finding stands: the existing DOF models do **not** generalize to the new real oilfield datasets without per-domain recalibration, which directly informs the TRL-5 assessment.
 
 | Experiment | Algorithm (preserved) | Dataset | Result vs existing baseline | Verdict |
 |---|---|---|---|---|
@@ -14,6 +14,11 @@ Three existing-model training experiments were executed on newly acquired real o
 | 5b-2 Volve forecast (differenced target) | Keras LSTM (M-03 arch preserved; target=Δoil_rate) | Volve well 5599 (real) | diff-LSTM MAPE=4361.2% vs persistence 9.05% (0/5 wells); recon check passes | NOT improved (cumulative error compounding) |
 | 5c 3W anomaly detection (raw sensors) | IsolationForest (M-01 preserved) | Petrobras 3W subset (real) | recall=0.9% @5% FAR (baseline R=0.47) | NOT improved |
 | **5c-2 3W anomaly (windowed-stat features)** | **IsolationForest (M-01 preserved)** | Petrobras 3W subset (real) | **recall=10.65% @3.8% FAR (vs raw-sensor 0.9%); P=0.991; 3/9 insts** | **IMPROVED over raw-sensor (12× recall); not yet over Pump baseline** |
+| **5d Bearing (hyperparam-tuned)** | **LightGBM (preserved)** | CWRU (lab) | **acc 0.9630→0.9652, macroF1 0.9691→0.9709 (both up)** | **IMPROVED (val-selected, test untouched)** |
+| 5d M-02 failure (hyperparam-tuned) | XGBoost (preserved) | ESP (lab) | macroF1 0.8838→0.8717 (acc 0.9544→0.9553) | NOT improved (macroF1 down) |
+| 5d RUL (hyperparam-tuned) | GradientBoosting (preserved) | C-MAPSS (sim) | RMSE 18.17→18.44, R² 0.8087→0.8030 | NOT improved |
+| 5d Sorush QL (hyperparam-tuned) | XGBoost (preserved) | Sorush (real field) | R² 0.9831→0.9828, RMSE 461.6→465.6 (MAE 185→173, MAPE 1.86→1.73%) | NOT improved (mixed; R²/RMSE down) |
+| 5d Federated (hyperparam-tuned) | FedAvg of LR (preserved) | ESP (real industrial) | acc 0.8766→0.8766 | NOT improved (original config grid-optimal) |
 
 ## 5a — Volve oil-rate regression (XGBoost)
 
@@ -76,6 +81,43 @@ Three existing-model training experiments were executed on newly acquired real o
 - **Detection:** 3/9 anomaly instances detected (vs 1/9 raw-sensor); mean delay 3,500 s (~58 min).
 - **Verdict:** **12× recall improvement over the raw-sensor run** (0.9% → 10.65%) at comparable FAR (3.8% vs 2.1%), with near-perfect precision (0.991, only 9 false alarms). A genuine, measurable, permitted improvement of M-01 on real oilfield data. **Does not yet beat the Pump baseline (R=0.47)** — well-1 same-well subtle anomalies are still not separable; further feature work (e.g. frequency-domain) would require test tuning and is out of scope here.
 - **Artifacts (NEW names):** `ml/models/dof3w_isoforest_windowed.pkl`, `_scaler.pkl`, `_meta.pkl`; `ml/evaluation/dof3w_isoforest_windowed_metrics.json`; script `scripts/dof-realdata/dof_3w_isoforest_windowed.py`.
+
+## 5d — Existing-model hyperparameter optimization (algorithm preserved; hyperparams only)
+
+For each remaining existing model, the **originally-selected algorithm is preserved**; only its hyperparameters are tuned. Leakage-safe: a validation set carved from the original train (or the existing FD001 val_split) is used for selection; the held-out **test set is identical to the original** (random_state=42) and is never used for selection. Best config is retrained on the **full original train** (same size as baseline) → fair apples-to-apples comparison. Grid sizes: 48 (failure, bearing, sorush), 16 (RUL, with 8k-row train subsample for grid speed — final retrain uses full train), 9 (federated).
+
+### 5d-1 Bearing fault (LightGBM, CWRU lab) — IMPROVED
+- **Algorithm preserved:** `LGBMClassifier` (same as `train_bearing.py` selected model); tuned `n_estimators, num_leaves, learning_rate, min_child_samples, reg_lambda`.
+- **Split:** StratifiedShuffleSplit 80/20 rs=42 (identical to original); val 75/25 from train rs=42. train=1840 / val=460 / test=460.
+- **Best config:** `n_estimators=300, num_leaves=31, learning_rate=0.05, min_child_samples=20, reg_lambda=0` (val macroF1=0.9710).
+- **Baseline → final (test):** acc 0.9630→**0.9652** · macroF1 0.9691→**0.9709** · AUC 0.9966→0.9966. Both accuracy and macroF1 improved on the untouched test (not a single-metric artifact). Small but genuine; lab data (not oilfield).
+- **Artifacts:** `ml/models/bearing_fault_hyperopt.pkl`, `_scaler.pkl`, `_meta.pkl`; `ml/evaluation/dof_bearing_hyperopt_metrics.json`.
+
+### 5d-2 M-02 failure (XGBoost, ESP lab) — NOT improved
+- **Algorithm preserved:** `XGBClassifier`; tuned `n_estimators, max_depth, learning_rate, reg_lambda, min_child_weight`.
+- **Best config:** `n_estimators=300, max_depth=4, learning_rate=0.05, reg_lambda=5, min_child_weight=1` (val macroF1=0.8822).
+- **Baseline → final (test):** acc 0.9544→0.9553 · macroF1 0.8838→**0.8717** · AUC 0.9891→0.9895. macroF1 decreased → not improved (acc nudged up but the selection metric deteriorated).
+- **Artifacts:** `ml/models/failure_prediction_v1_hyperopt_model.pkl`, `_scaler.pkl`, `_meta.pkl`; `ml/evaluation/dof_failure_hyperopt_metrics.json`.
+
+### 5d-3 RUL (GradientBoosting, C-MAPSS simulated) — NOT improved
+- **Algorithm preserved:** `GradientBoostingRegressor`; tuned `n_estimators, max_depth, learning_rate, min_samples_leaf`.
+- **Best config:** `n_estimators=150, max_depth=3, learning_rate=0.12, min_samples_leaf=5` (val negMSE=-357.33).
+- **Baseline → final (test, official FD001):** RMSE 18.17→**18.44** · MAE 13.06→13.47 · R² 0.8087→**0.8030**. Deteriorated → not improved. Simulated data (not oilfield).
+- **Artifacts:** `ml/models/rul_turbofan_hyperopt.pkl`, `_scaler.pkl`, `_meta.pkl`; `ml/evaluation/dof_rul_hyperopt_metrics.json`.
+
+### 5d-4 Sorush QL (XGBoost, REAL oilfield) — NOT improved (mixed)
+- **Algorithm preserved:** `XGBRegressor`; tuned `n_estimators, max_depth, learning_rate, reg_lambda, min_child_weight`.
+- **Best config:** `n_estimators=800, max_depth=8, learning_rate=0.03, reg_lambda=1, min_child_weight=3` (val R²=0.9587).
+- **Baseline → final (test):** R² 0.9831→**0.9828** · RMSE 461.6→465.6 · MAE 185.2→**173.3** · MAPE 1.86%→**1.73%**. By the original selection metric (R²) and RMSE the result marginally deteriorated; MAE/MAPE improved. Per the no-single-metric-success rule, **not claimed as improvement**. R²≈0.983 indicates the model is already near the data's noise floor.
+- **Artifacts:** `ml/models/sorush_ql_hyperopt.pkl`, `_scaler.pkl`, `_meta.pkl`; `ml/evaluation/dof_sorush_hyperopt_metrics.json`.
+
+### 5d-5 Federated (FedAvg of LogisticRegression, ESP real industrial) — NOT improved
+- **Algorithm preserved:** per-node `LogisticRegression` + data-size-weighted FedAvg (McMahan 2017); tuned `C` and `n_rounds`.
+- **Best config:** `C=1.0, n_rounds=5` (val acc=0.8740) — **identical to the original**, i.e. the original was already optimal within the permitted hyperparameter space.
+- **Baseline → final (test):** acc 0.8766→0.8766 · F1 0.6494→0.6494. Not improved.
+- **Artifacts:** `ml/models/federated_hyperopt_meta.pkl`; `ml/evaluation/dof_federated_hyperopt_metrics.json`.
+
+- **Cycle verdict:** 1 improvement (bearing), 4 not-improved. Scripts: `/home/z/my-project/scripts/dof_existing_hyperopt.py`, `dof_federated_hyperopt.py` (also `scripts/dof-realdata/`). Originals untouched (all artifacts saved under `*_hyperopt` names).
 
 ## Models NOT retrained (and why)
 

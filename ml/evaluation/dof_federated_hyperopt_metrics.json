@@ -1,0 +1,18 @@
+{
+  "model": "federated_hyperopt",
+  "baseline": {
+    "accuracy": 0.8765534382767192,
+    "f1": 0.6494117647058824
+  },
+  "final": {
+    "accuracy": 0.8765534382767192,
+    "f1": 0.6494117647058824
+  },
+  "best_config": {
+    "C": 1.0,
+    "n_rounds": 5
+  },
+  "val_accuracy": 0.8739635157545605,
+  "improved": false,
+  "n_nodes": 11
+}

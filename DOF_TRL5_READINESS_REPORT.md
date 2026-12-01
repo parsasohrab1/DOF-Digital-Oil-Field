@@ -12,7 +12,7 @@
 | M-03 Forecast (LSTM) | Pump Sensor: LSTM MAPE=3.03% (lost to persistence) | none oilfield | **Attempted on Volve (real oilfield) — FAILED** on level target (MAPE 228% vs persistence 9%) AND on differenced target (MAPE 4361%, 0/5 wells; cumulative error compounding; reconstruction verified) | **≤4** |
 | M-04 AdvancedLSTM | Pump Sensor (failed persistence gate) | none oilfield | not separately attempted (covered by M-03) | **≤4** |
 | M-05 RUL (GBR) | C-MAPSS (simulated): RMSE=18.17 R²=0.809 | none | BLOCKED (no real run-to-failure dataset) | **4** (simulated benchmark) |
-| Bearing (LightGBM) | CWRU (lab): acc=0.963 | none oilfield | not attempted (no compatible dataset) | **4** (lab) |
+| Bearing (LightGBM) | CWRU (lab): acc=0.963 | none oilfield | **Hyperparam-tuned (5d-1): acc 0.9630→0.9652, macroF1 0.9691→0.9709 — IMPROVED (lab, not oilfield)** | **4** (lab) |
 | Sorush QL (XGBoost) | — | Sorush field (real, single field): R²=0.9831 | cross-field transfer BLOCKED; cross-well LOWO R²=−1.434 | **4** (single historical real field) |
 | ESP classifier (XGBoost) | ESP features (lab): GroupKFold macroF1=0.636 | none oilfield | not attempted | **4** (lab) |
 | Federated (FedAvg+LR) | ESP features (lab): global_acc=0.876 | none | not attempted | **4** (lab) |

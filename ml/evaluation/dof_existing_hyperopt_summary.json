@@ -1,0 +1,67 @@
+{
+  "models": [
+    {
+      "name": "M-02 failure",
+      "baseline_macroF1": 0.8838236159741101,
+      "final_macroF1": 0.8717182904193927,
+      "baseline_acc": 0.9544324772162386,
+      "final_acc": 0.9552609776304888,
+      "improved": false,
+      "cfg": {
+        "n_estimators": 300,
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "reg_lambda": 5,
+        "min_child_weight": 1
+      }
+    },
+    {
+      "name": "bearing",
+      "baseline_macroF1": 0.9691291018119053,
+      "final_macroF1": 0.9709374623798355,
+      "baseline_acc": 0.9630434782608696,
+      "final_acc": 0.9652173913043478,
+      "improved": true,
+      "cfg": {
+        "n_estimators": 300,
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "min_child_samples": 20,
+        "reg_lambda": 0
+      }
+    },
+    {
+      "name": "RUL",
+      "baseline_rmse": 18.173744157292973,
+      "final_rmse": 18.44334487160747,
+      "baseline_r2": 0.8087377433161482,
+      "final_r2": 0.8030210445229624,
+      "improved": false,
+      "cfg": {
+        "n_estimators": 150,
+        "max_depth": 3,
+        "learning_rate": 0.12,
+        "min_samples_leaf": 5
+      }
+    },
+    {
+      "name": "Sorush",
+      "baseline_r2": 0.9830789291840255,
+      "final_r2": 0.9827856776407211,
+      "baseline_rmse": 461.5663677499052,
+      "final_rmse": 465.54878806902815,
+      "baseline_mape": 1.861696508654517,
+      "final_mape": 1.7271214170946056,
+      "improved": false,
+      "cfg": {
+        "n_estimators": 800,
+        "max_depth": 8,
+        "learning_rate": 0.03,
+        "reg_lambda": 1,
+        "min_child_weight": 3
+      }
+    }
+  ],
+  "seed": 42,
+  "note": "Hyperparameter optimization of originally-selected algorithms only; val-selected, test-untouched; originals preserved."
+}

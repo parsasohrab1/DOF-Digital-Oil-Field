@@ -31,10 +31,15 @@
 | Volve forecast (differenced target) | Keras LSTM (M-03 arch; target=Δoil_rate) | Volve 5 wells | MAPE 4361% vs persistence 9% (0/5 wells); recon check passes — **lost (cumulative error compounding)** |
 | 3W anomaly (raw sensors) | IsolationForest (M-01) | 3W | recall 0.9% @5% FAR — **not improved** |
 | **3W anomaly (windowed-stat features)** | **IsolationForest (M-01)** | 3W | **recall 10.65% @3.8% FAR, P=0.991, 3/9 insts — 12× over raw-sensor (improvement)** |
+| **Bearing fault (hyperparam-tuned)** | **LightGBM (preserved)** | CWRU (lab) | **acc 0.9630→0.9652, macroF1 0.9691→0.9709 — improved (val-selected, test untouched)** |
+| M-02 failure (hyperparam-tuned) | XGBoost (preserved) | ESP (lab) | macroF1 0.8838→0.8717 — not improved |
+| RUL (hyperparam-tuned) | GradientBoosting (preserved) | C-MAPSS (sim) | RMSE 18.17→18.44, R² 0.8087→0.8030 — not improved |
+| Sorush QL (hyperparam-tuned) | XGBoost (preserved) | Sorush (REAL field) | R² 0.9831→0.9828 — not improved (MAE/MAPE up but R²/RMSE down; mixed) |
+| Federated (hyperparam-tuned) | FedAvg of LR (preserved) | ESP (real industrial) | acc 0.8766→0.8766 — not improved (original config already grid-optimal) |
 
 ## 4. Models improved or not improved
-- **Improved:** M-01 anomaly detector — windowed-stat feature representation (algorithm preserved) gives **12× recall improvement** over the raw-sensor run on real 3W oilfield data (0.9% → 10.65%) at comparable FAR, near-perfect precision (0.991). Does **not** yet beat the Pump baseline (R=0.47); same-well subtle anomalies remain undetectable.
-- **Not improved / failed / blocked:** Volve XGBoost (negative R²), Volve LSTM on level target (lost to persistence, MAPE 228%), Volve LSTM on differenced target (lost to persistence on 0/5 wells, MAPE 4361% — cumulative error compounding; reconstruction logic verified correct), 3W raw-sensor IsolationForest (0.9% recall), Sorush cross-field transfer (BLOCKED — feature contract), M-02/M-04/M-05/Bearing/ESP/Federated (no compatible new dataset; retained on original data).
+- **Improved (2):** (1) M-01 anomaly detector — windowed-stat feature representation (algorithm preserved) gives **12× recall improvement** over the raw-sensor run on real 3W oilfield data (0.9% → 10.65%) at comparable FAR, near-perfect precision (0.991). Does **not** yet beat the Pump baseline (R=0.47); same-well subtle anomalies remain undetectable. (2) **Bearing fault classifier — LightGBM hyperparameter optimization** (algorithm preserved; learning_rate 0.1→0.05, min_child_samples 20) gives acc 0.9630→0.9652 and macroF1 0.9691→0.9709 on the same CWRU held-out test; config selected on a separate val set (test untouched); both metrics improved (not a single-metric artifact). Small but genuine; lab data (not oilfield).
+- **Not improved / failed / blocked:** Volve XGBoost (negative R²), Volve LSTM on level target (lost to persistence, MAPE 228%), Volve LSTM on differenced target (lost to persistence on 0/5 wells, MAPE 4361% — cumulative error compounding; reconstruction logic verified correct), 3W raw-sensor IsolationForest (0.9% recall), Sorush cross-field transfer (BLOCKED — feature contract), M-02 failure hyperopt (macroF1 down), RUL hyperopt (RMSE/R² down), Sorush QL hyperopt (R²/RMSE marginally down — mixed), Federated hyperopt (original config already grid-optimal), M-04/M-05/ESP (no compatible new dataset; retained on original data).
 - These failures are reported honestly, not concealed.
 
 ## 5. Tests executed & outcomes
@@ -45,6 +50,8 @@
 - `python -I dof_3w_acquire.py` — 3W selective download + inspect: 24 files, SHA-256 verified.
 - `python -I dof_3w_isoforest.py` — 3W IsolationForest train+eval: completed, 0.9% recall @5% FAR.
 - `python -I dof_3w_isoforest_windowed.py` — 3W IsolationForest + windowed-stat features: **12× recall improvement** (0.9%→10.65%), P=0.991 @3.8% FAR.
+- `python -I dof_existing_hyperopt.py` — hyperparam optimization of 4 existing tree models (failure/bearing/RUL/Sorush): **bearing improved** (macroF1 0.9691→0.9709, acc 0.9630→0.9652); failure/RUL/Sorush not improved.
+- `python -I dof_federated_hyperopt.py` — Federated (FedAvg LR) C & rounds tuning: not improved (original config already grid-optimal, acc 0.8766).
 - Git integrity: `git ls-remote origin` (authoritative remote HEAD), `git merge-base --is-ancestor`, `git cat-file -e` on all 22 model blobs.
 
 ## 6. Git commits & push
