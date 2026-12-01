@@ -1,0 +1,42 @@
+{
+  "dataset": "volve_daily_production",
+  "source": "petrodb.ocortez.com (HuggingFace oskrgab/petrodb)",
+  "license": "CC BY 4.0 (data); Equinor Volve data-sharing",
+  "raw_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/volve/daily_production.parquet",
+  "raw_sha256": "7d77c002220791a9559fdcd36f4bed9164128593bdb6b691379514161d7afc05",
+  "raw_bytes": 874657,
+  "cleaned_path": "ml/datasets/cleaned/volve_daily_clean.csv",
+  "cleaned_sha256": "eff0573d0e95d5056bb22e150041af30a7be1210cb837183bc7aff7fcbfce73e",
+  "n_rows_raw": 15634,
+  "n_rows_clean": 7862,
+  "n_wells": 5,
+  "wells": [
+    5351,
+    5599,
+    7078,
+    7289,
+    7405
+  ],
+  "date_range": [
+    "2008-02-12",
+    "2016-09-17"
+  ],
+  "features": [
+    "avg_choke_size_percent",
+    "avg_wellhead_pressure",
+    "avg_downhole_pressure",
+    "avg_dp_tubing",
+    "avg_downhole_temperature",
+    "avg_wellhead_temperature"
+  ],
+  "target": "oil_rate",
+  "preprocessing": [
+    "filter well_type==OP & flow_kind==production",
+    "drop on_stream_hours==0",
+    "drop oil_volume<=0",
+    "dropna features/target",
+    "choke<=100",
+    "sort by well,date"
+  ],
+  "provenance": "Real historical measured oilfield production (Equinor Volve). NOT live."
+}

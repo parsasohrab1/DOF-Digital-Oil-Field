@@ -1,0 +1,242 @@
+[
+  {
+    "instance_id": "WELL-00001_20170201010207",
+    "well_id": 1,
+    "event_class": 0,
+    "file": "WELL-00001_20170201010207.parquet",
+    "sha256": "2c74d107ead5ee7b2dc215ee97a479f38e93b004461033fd4218234eaa0a5e26",
+    "bytes": 545065,
+    "n_rows_cat": 21474,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00001_20170201010207.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170201060114",
+    "well_id": 1,
+    "event_class": 0,
+    "file": "WELL-00001_20170201060114.parquet",
+    "sha256": "0a67369f07f4ea4064518ab94fd276664d185e19754db5fede1376bdd805776b",
+    "bytes": 562886,
+    "n_rows_cat": 21527,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00001_20170201060114.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170201110124",
+    "well_id": 1,
+    "event_class": 0,
+    "file": "WELL-00001_20170201110124.parquet",
+    "sha256": "4555c33dcea7b0e092e81da5e4f5fc1d0534ed4ebc539c78d9a78feb950af8c0",
+    "bytes": 545596,
+    "n_rows_cat": 21517,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00001_20170201110124.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170201160311",
+    "well_id": 1,
+    "event_class": 0,
+    "file": "WELL-00001_20170201160311.parquet",
+    "sha256": "f7d78430d56e9e1af245809a4c2f344cee9516e9c46333e6a427bb02158841a8",
+    "bytes": 526364,
+    "n_rows_cat": 21410,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00001_20170201160311.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170201210228",
+    "well_id": 1,
+    "event_class": 0,
+    "file": "WELL-00001_20170201210228.parquet",
+    "sha256": "905cb64d14d3f92b6098a318206441fb04cbe50fd3a6685da1ef9fde1e2d4374",
+    "bytes": 528821,
+    "n_rows_cat": 21453,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00001_20170201210228.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170202020343",
+    "well_id": 1,
+    "event_class": 0,
+    "file": "WELL-00001_20170202020343.parquet",
+    "sha256": "750a4869b338c43ae098af60edf1b56bbc61eb6193cb4e563e387e40bdaa1a2b",
+    "bytes": 577035,
+    "n_rows_cat": 21378,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00001_20170202020343.parquet"
+  },
+  {
+    "instance_id": "WELL-00002_20131211220015",
+    "well_id": 2,
+    "event_class": 0,
+    "file": "WELL-00002_20131211220015.parquet",
+    "sha256": "12046471d33271469660aa2657e05d8d4b3eb08b1ad4a039bb5e8236a0f222d1",
+    "bytes": 123384,
+    "n_rows_cat": 10786,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00002_20131211220015.parquet"
+  },
+  {
+    "instance_id": "WELL-00002_20131212000148",
+    "well_id": 2,
+    "event_class": 0,
+    "file": "WELL-00002_20131212000148.parquet",
+    "sha256": "757ef8b04faaccd98c02b078a7d19422d0e79ebabd5357df5b0eb7be7df71a92",
+    "bytes": 111269,
+    "n_rows_cat": 10693,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00002_20131212000148.parquet"
+  },
+  {
+    "instance_id": "WELL-00002_20131212020000",
+    "well_id": 2,
+    "event_class": 0,
+    "file": "WELL-00002_20131212020000.parquet",
+    "sha256": "d0d90d6b7a8bb73e9d0828f2f4d8985daac8e21aa873de74d4bd5005166a64be",
+    "bytes": 119770,
+    "n_rows_cat": 10754,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00002_20131212020000.parquet"
+  },
+  {
+    "instance_id": "WELL-00002_20131212040000",
+    "well_id": 2,
+    "event_class": 0,
+    "file": "WELL-00002_20131212040000.parquet",
+    "sha256": "ae5b5acefbedc6e20c21d09b496b15a5dd5020e333dcf399d36ff2f0aab19018",
+    "bytes": 131400,
+    "n_rows_cat": 10775,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00002_20131212040000.parquet"
+  },
+  {
+    "instance_id": "WELL-00002_20131212060005",
+    "well_id": 2,
+    "event_class": 0,
+    "file": "WELL-00002_20131212060005.parquet",
+    "sha256": "adf3915651140123aa90f79625ae31606f37061c42c56a4af9f5d8e189813915",
+    "bytes": 127574,
+    "n_rows_cat": 10754,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00002_20131212060005.parquet"
+  },
+  {
+    "instance_id": "WELL-00002_20131214150127",
+    "well_id": 2,
+    "event_class": 0,
+    "file": "WELL-00002_20131214150127.parquet",
+    "sha256": "c9a467756d9a1d98587a0eab7b6da4f79273df660b0e4e8e8835d04a327400da",
+    "bytes": 111350,
+    "n_rows_cat": 10714,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=0/WELL-00002_20131214150127.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170316110203",
+    "well_id": 1,
+    "event_class": 4,
+    "file": "WELL-00001_20170316110203.parquet",
+    "sha256": "8b93cffe2debb7944d75aaab8f5e093e54079b5900eaeba4826b4cf80fbd3bc4",
+    "bytes": 345546,
+    "n_rows_cat": 10678,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=4/WELL-00001_20170316110203.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170316130000",
+    "well_id": 1,
+    "event_class": 4,
+    "file": "WELL-00001_20170316130000.parquet",
+    "sha256": "c1905ef002a22ee90b665c3eaa25c317cb72c8a3929210f4f37edebe70a10959",
+    "bytes": 349516,
+    "n_rows_cat": 10749,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=4/WELL-00001_20170316130000.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170316150005",
+    "well_id": 1,
+    "event_class": 4,
+    "file": "WELL-00001_20170316150005.parquet",
+    "sha256": "5ed6345f6cad14e1be8b30cb544ee08cfc440c438853a289037c0bda87cedacd",
+    "bytes": 347462,
+    "n_rows_cat": 10770,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=4/WELL-00001_20170316150005.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170316170000",
+    "well_id": 1,
+    "event_class": 4,
+    "file": "WELL-00001_20170316170000.parquet",
+    "sha256": "b85d2968c5e02d0a5aed9f55d4f13f07a6524ae9ab9be1484ec253f705a3b929",
+    "bytes": 348654,
+    "n_rows_cat": 10775,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=4/WELL-00001_20170316170000.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170316190000",
+    "well_id": 1,
+    "event_class": 4,
+    "file": "WELL-00001_20170316190000.parquet",
+    "sha256": "931c1b8475c0e61ffa1f730365a10577c34a1964957bdd6b735d426afc99dbba",
+    "bytes": 334799,
+    "n_rows_cat": 10785,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=4/WELL-00001_20170316190000.parquet"
+  },
+  {
+    "instance_id": "WELL-00001_20170316210000",
+    "well_id": 1,
+    "event_class": 4,
+    "file": "WELL-00001_20170316210000.parquet",
+    "sha256": "81acb3f2a44b602ce6a351adaa9f26587ec402ba542fa748a10764b0c400fd08",
+    "bytes": 337369,
+    "n_rows_cat": 10780,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=4/WELL-00001_20170316210000.parquet"
+  },
+  {
+    "instance_id": "WELL-00019_20120601165020",
+    "well_id": 19,
+    "event_class": 8,
+    "file": "WELL-00019_20120601165020.parquet",
+    "sha256": "d3faacfe939233f6660604277cada7a6db26c02af13863d4b3d5ff587a9cbdcd",
+    "bytes": 10371343,
+    "n_rows_cat": 243137,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=8/WELL-00019_20120601165020.parquet"
+  },
+  {
+    "instance_id": "WELL-00019_20141117190526",
+    "well_id": 19,
+    "event_class": 8,
+    "file": "WELL-00019_20141117190526.parquet",
+    "sha256": "31bb6bd1169683dfc50d526b9fa25bc0b548e8f1776f7314d5c949d1c6d3ef7e",
+    "bytes": 7444229,
+    "n_rows_cat": 314604,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=8/WELL-00019_20141117190526.parquet"
+  },
+  {
+    "instance_id": "WELL-00019_20150614025713",
+    "well_id": 19,
+    "event_class": 8,
+    "file": "WELL-00019_20150614025713.parquet",
+    "sha256": "2a436772c3427b8cbd5991f72aad7e76f5a4ca0efb441bc9582dba9eeeb27c83",
+    "bytes": 5431842,
+    "n_rows_cat": 167599,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=8/WELL-00019_20150614025713.parquet"
+  },
+  {
+    "instance_id": "WELL-00010_20180517000402",
+    "well_id": 10,
+    "event_class": 9,
+    "file": "WELL-00010_20180517000402.parquet",
+    "sha256": "a07ac3c369beecfd2ed61e2e0ca1e8beb406d453c0db5386b8c9dafa4790b300",
+    "bytes": 899894,
+    "n_rows_cat": 76722,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=9/WELL-00010_20180517000402.parquet"
+  },
+  {
+    "instance_id": "WELL-00010_20180715083053",
+    "well_id": 10,
+    "event_class": 9,
+    "file": "WELL-00010_20180715083053.parquet",
+    "sha256": "89f345bf42009ed64597510760253bccda6bcc30ed36896a08cfe60d6e1f8bde",
+    "bytes": 268583,
+    "n_rows_cat": 19694,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=9/WELL-00010_20180715083053.parquet"
+  },
+  {
+    "instance_id": "WELL-00010_20180717234051",
+    "well_id": 10,
+    "event_class": 9,
+    "file": "WELL-00010_20180717234051.parquet",
+    "sha256": "9705d17a9b7cfbd0cb66482579eb714c00b2f5740deddad23780365fd49f5e09",
+    "bytes": 283006,
+    "n_rows_cat": 18996,
+    "source_url": "https://huggingface.co/datasets/oskrgab/petrodb/resolve/main/petrobras_3w/observations/event_class=9/WELL-00010_20180717234051.parquet"
+  }
+]

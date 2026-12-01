@@ -2,6 +2,11 @@
 # Only the cleaned/versioned datasets in cleaned/ are committed.
 datasets/raw/
 
+# External raw observation/production bulk (regenerable via manifest URLs + SHA-256).
+# Only catalogs, manifests, and cleaned/ subsets are committed.
+datasets/external/3w_raw/observations/
+datasets/external/volve_raw/
+
 # Python caches
 __pycache__/
 *.py[cod]

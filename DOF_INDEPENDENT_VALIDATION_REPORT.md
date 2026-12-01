@@ -1,0 +1,71 @@
+# DOF Independent Validation Report
+
+**Date:** 2026-12-01 · **Basis commit:** `7028dbd` · **Principle:** validation performed on held-out data never used in training or threshold calibration.
+
+## 1. Validation methodology (per experiment)
+
+All three experiments use **independent held-out test sets** evaluated after training. No test data was used during optimization. Thresholds were calibrated on a **validation** split, never on the test set.
+
+### Leakage checks (all passed)
+| Experiment | Split | Leakage control |
+|---|---|---|
+| 5a Volve XGBoost | chronological within-well (first 80% / last 20% per well); secondary cross-well (unseen wells) | future rows held out; scaler fit on train only; no well appears in both train and test for the cross-well split |
+| 5b Volve LSTM | chronological 70/15/15 across the well-5599 series | MinMaxScaler fit on train only; sequences built independently per split; val used for early-stopping/monitoring only, test untouched |
+| 5c 3W IsolationForest | train_normal (8 insts) / val_normal (2 insts, threshold calibration) / test_normal (2 held-out insts) + test_anomaly (all anomaly insts) | threshold calibrated on VAL, not test; scaler fit on train only; per-instance ffill (no cross-instance leakage) |
+
+## 2. Baseline vs final metrics
+
+### 5a Volve XGBoost (oil_rate, Sm3/hr)
+| Metric | Baseline (mean predictor) | XGBoost (chronological) | XGBoost (cross-well) |
+|---|---|---|---|
+| RMSE | 52.22 | 21.70 | 52.68 |
+| MAE | — | 11.95 | 48.02 |
+| R² | −34.27 | −5.09 | −45.64 |
+| MAPE % | 617.0 | 93.24 | 607.50 |
+- **Per-well (chronological):** 5351 R²=−2.64; 5599 R²=−1.91; 7078 R²=−55.44; 7289 R²=−9.90; 7405 R²=−3.43.
+- **Cross-field transfer of `sorush_ql.pkl`:** BLOCKED (feature-contract mismatch — no oil_gravity/GLR in Volve).
+- **Verdict:** beats the mean baseline but R² remains negative → **not a validated improvement**. Cross-well generalization is poor (consistent with Sorush LOWO R²=−1.434).
+
+### 5b Volve LSTM (well 5599 oil_rate)
+| Metric | Persistence | Ridge lag-baseline | LSTM (M-03 arch) |
+|---|---|---|---|
+| RMSE | 1.63 | 30.32 | 24.71 |
+| MAE | 1.08 | 26.84 | 23.18 |
+| R² | 0.8965 | −34.79 | −22.76 |
+| MAPE % | 9.05 | 251.23 | 228.16 |
+- **Verdict:** LSTM **does not beat persistence** (Δ MAPE −219 pp). The known persistence-gate failure is confirmed on real oilfield data, not only on the near-constant pump channel.
+
+### 5c 3W IsolationForest
+| Metric | Existing Pump baseline | 3W (threshold-calibrated @5% FAR) |
+|---|---|---|
+| Precision | 1.0 | 0.9174 |
+| Recall | 0.47 | 0.0089 |
+| F1 | 0.64 | 0.0176 |
+| False-alarm rate (normal) | ~0 | 0.0021 |
+| Balanced accuracy | — | 0.5034 |
+- **Calibration:** val FAR=4.84% (target 5%); test FAR=0.21%.
+- **Per-well anomaly detection:** well 1 = 0/42,937 (0%); well 19 = 4,997/518,254 (1.0%).
+- **Detection delay:** 1/9 anomaly instances detected; mean delay ≈ 265,022 s (~73.6 h).
+- **Verdict:** at a usable 5% FAR, recall is 0.9% → **not a validated improvement** over the Pump baseline. (The naive `contamination=0.05` default produced an illusory R=1.0 / F1=0.85 with a 92.5% false-alarm rate — rejected as unusable and not reported as success.)
+
+## 3. Confidence and limitations
+
+- **Sample size — Volve:** only 5 OP wells; cross-well test uses 2 wells (1,196 rows). Chronological test = 1,574 rows. Confidence intervals would be wide; per-well R² varies enormously (−1.9 to −55.4). Conclusion (poor cross-well generalization) is robust in direction but the exact magnitudes are sample-dependent.
+- **Sample size — 3W:** 24 real instances (12 normal + 12 anomaly); test anomalies span wells 1, 19, 10 but well 10 anomaly rows were largely filtered by feature coverage, leaving wells 1, 19 in test. 1/9 instances detected — detection rate is low and stable across the calibrated threshold sweep.
+- **Sample size — Volve LSTM:** single well (5599), 383 test sequences. The persistence-dominance result is driven by the series' smoothness (R²=0.90 for persistence); this is a property of the data, not sample noise.
+- **No confidence intervals computed** formally (small per-well samples; bootstrap CIs would be wide). Point estimates reported as-is.
+- **Distribution shift** is the dominant failure mode in all three: Volve test wells/periods differ from train; 3W same-well anomalies are not separable from normal at usable FAR; Volve future oil_rate regime differs from train.
+
+## 4. Generalization performance (summary)
+- **Per-well / per-device:** reported above for Volve XGBoost (per-well R²) and 3W (per-well detection).
+- **Cross-well / unseen-well:** Volve XGBoost R²=−45.64; 3W cross-well (well 19) detection 1.0%.
+- **Cross-field (Sorush→Volve):** BLOCKED (feature contract).
+- **Failure cases:** well 7078 (Volve) R²=−55.4; well 1 (3W) anomaly detection 0%; Volve LSTM on the future test segment.
+
+## 5. Reproducibility
+- Seeds: 42 throughout. Scripts: `/home/z/my-project/scripts/dof_{volve_xgb,volve_lstm,3w_acquire,3w_isoforest}.py`.
+- Software: scikit-learn 1.5.2, xgboost, tensorflow-cpu 2.22.0, pyarrow 26.0.1.
+- Test commands: `python -I /home/z/my-project/scripts/dof_volve_xgb.py` (and likewise for the others).
+
+## 6. Honest overall conclusion
+**No model achieved a validated improvement on the new real oilfield data.** The three experiments independently show that the existing DOF models do not generalize to Volve/3W without per-domain recalibration. These are reported as failed/blocked experiments, not concealed. Existing baselines on their original datasets (Pump, C-MAPSS, CWRU, ESP, Sorush) remain the best validated results and are preserved.

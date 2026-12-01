@@ -1,0 +1,96 @@
+{
+  "task": "regression",
+  "dataset": "volve_daily_production",
+  "model": "volve_oil_xgb",
+  "algorithm": "XGBoost (XGBRegressor)",
+  "primary_chrono": {
+    "metrics": {
+      "rmse": 21.699803165113014,
+      "mae": 11.946201753058368,
+      "r2": -5.091189466944666,
+      "mape": 93.23611297663928
+    },
+    "per_well": {
+      "5351": {
+        "rmse": 4.642591594569882,
+        "mae": 3.653510701516762,
+        "r2": -2.635951679848767,
+        "mape": 66.51635420667037,
+        "n": 544
+      },
+      "5599": {
+        "rmse": 14.97311841368015,
+        "mae": 9.695250763421216,
+        "r2": -1.9095666427897378,
+        "mape": 72.09953321572445,
+        "n": 566
+      },
+      "7078": {
+        "rmse": 51.40569939096102,
+        "mae": 47.06908215573729,
+        "r2": -55.44274045647339,
+        "mape": 225.65628755967228,
+        "n": 224
+      },
+      "7289": {
+        "rmse": 4.524334768222095,
+        "mae": 2.601075066472787,
+        "r2": -9.903720003677856,
+        "mape": 50.49457761670835,
+        "n": 154
+      },
+      "7405": {
+        "rmse": 9.317186893999585,
+        "mae": 4.468137703143989,
+        "r2": -3.428651202423924,
+        "mape": 132.99111593443968,
+        "n": 86
+      }
+    },
+    "baseline_mean": {
+      "rmse": 52.21868006963376,
+      "mae": 51.473150386715936,
+      "r2": -34.272991969987224,
+      "mape": 616.9952527512787
+    },
+    "improved_vs_mean": true
+  },
+  "secondary_cross_well": {
+    "metrics": {
+      "rmse": 52.67500291170882,
+      "mae": 48.01844520560434,
+      "r2": -45.64288792184136,
+      "mape": 607.5028817885321
+    },
+    "per_well": {
+      "7289": {
+        "rmse": 42.53905293916886,
+        "mae": 40.28483885290325,
+        "r2": -228.5506156210455,
+        "mape": 552.030420895492,
+        "n": 767
+      },
+      "7405": {
+        "rmse": 67.0828649141881,
+        "mae": 61.845195957403234,
+        "r2": -45.32399811548079,
+        "mape": 706.680917930634,
+        "n": 429
+      }
+    }
+  },
+  "cross_field_transfer": {
+    "status": "BLOCKED_incompatible_feature_contract",
+    "reason": "sorush_ql.pkl expects [choke_d64, pwh_psig, oil_gravity, glr_scf_stb]; Volve has choke%/wht-pressure/downhole-P/T but NO oil_gravity or GLR. Fabricating missing features is prohibited; cross-field transfer of the Sorush artifact is not valid."
+  },
+  "sorush_reference": {
+    "sorush_field_test": {
+      "rmse": 461.6,
+      "r2": 0.9831,
+      "mape_pct": 1.86
+    },
+    "note": "Different field/dataset; same task+algorithm. Not like-for-like."
+  },
+  "n_train_chrono": 6288,
+  "n_test_chrono": 1574
+}

@@ -1,0 +1,31 @@
+{
+  "task": "forecasting",
+  "dataset": "volve_daily_production",
+  "model": "volve_forecast_lstm",
+  "algorithm": "Keras LSTM (M-03 arch)",
+  "well": 5599,
+  "lstm": {
+    "rmse": 24.70496368408203,
+    "mae": 23.182132720947266,
+    "r2": -22.75699806213379,
+    "mape": 228.16224670410156
+  },
+  "persistence": {
+    "rmse": 1.6302915811538696,
+    "mae": 1.0787016153335571,
+    "r2": 0.8965444564819336,
+    "mape": 9.045722007751465
+  },
+  "ridge": {
+    "rmse": 30.321149826049805,
+    "mae": 26.838497161865234,
+    "r2": -34.78610610961914,
+    "mape": 251.22744750976562
+  },
+  "beats_persistence_mape": false,
+  "existing_pump_reference": {
+    "lstm_mape": 3.03,
+    "persistence_mape": 0.61,
+    "lstm_lost": true
+  }
+}

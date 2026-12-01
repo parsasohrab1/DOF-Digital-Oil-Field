@@ -1,0 +1,68 @@
+# DOF Master Development Report
+
+**Date:** 2026-12-01 · **Execution agent** · **Branch:** `parsa` (worktree `parsa-dev` from `origin/parsa`=`7028dbd`)
+**Authority:** ChatGPT = technical PM; this agent = implementation/execution. No new algorithms or architectures introduced.
+
+## 1. Phases completed
+
+| Phase | Status | Output |
+|---|---|---|
+| 0 — Repo recovery & GitHub reconciliation | ✅ DONE | `7028dbd` vs `2dbcf28` resolved: remote `parsa`=7028dbd (the earlier "moved to 2dbcf28" was a stale local tracking ref). Local `parsa` (a27bc97) is 0-ahead/5-behind (strict ancestor). 372 mode-only mods preserved on the `parsa` checkout; dev done in a separate worktree to avoid touching them. |
+| 1 — Sorush identity restoration | ✅ DONE | Production `sorush_ql.pkl` = **XGBoost** (meta `model_type='xgboost'`, since `b19001b`); LOWO experiment = **ExtraTrees** (since `19a9d9a`). "Sorush QL" = task name (ql_stb_d target), not an algorithm. Doc/registry misclassifications corrected. See `DOF_SORUSH_ALGORITHM_IDENTITY_REPORT.md`. |
+| 2 — Real-data acquisition | ✅ DONE | Petrobras 3W subset (24 real instances, SHA-256 verified, real-only) + Volve daily/monthly production (SHA-256 verified). MetroPT-3 BLOCKED (incompatible + acquisition broken). See `DOF_REAL_DATA_ACQUISITION_REPORT.md`. |
+| 3 — Model/dataset compatibility matrix | ✅ DONE | See `DOF_MODEL_DATASET_COMPATIBILITY_MATRIX.md`. Only compatible pairings trained. |
+| 4–5 — Data prep & training | ✅ EXECUTED (3 experiments) | Volve XGBoost, Volve LSTM, 3W IsolationForest. All preserved their existing algorithm/architecture. **No improvement achieved** — see `DOF_MODEL_TRAINING_RESULTS.md`. |
+| 6 — Independent validation | ✅ DONE | Leakage-safe held-out test evaluation; no test tuning. See `DOF_INDEPENDENT_VALIDATION_REPORT.md`. |
+| 7 — TRL-5 readiness | ✅ ASSESSED | No model at TRL-5. See `DOF_TRL5_READINESS_REPORT.md`. |
+| 8 — Reports | ✅ DONE | 8 required reports produced (this file + 7 others). |
+| 9 — Git commit & push | see §6 | committed on `parsa-dev`; push status below. |
+
+## 2. Datasets acquired and verified
+- **Petrobras 3W subset** — 24 real instances, 907,512 labeled clean rows, wells 1/2/19/10, CC BY 4.0. Manifests + per-file SHA-256.
+- **Volve daily production** — 7,862 producing-days, 5 OP wells, 2007–2016, CC BY 4.0. Manifest + SHA-256.
+- **Volve monthly production** — acquired (supplementary).
+- MetroPT-3 — not acquired (BLOCKED).
+
+## 3. Models trained (existing algorithms only)
+| Model | Algorithm (preserved) | Dataset | Result |
+|---|---|---|---|
+| Volve oil-rate regression | XGBoost (Sorush hyperparams) | Volve | chrono R²=−5.09; cross-well R²=−45.64 — **not improved** |
+| Volve forecast | Keras LSTM (M-03 arch) | Volve well 5599 | MAPE 228% vs persistence 9% — **lost to persistence** |
+| 3W anomaly | IsolationForest (M-01) | 3W | recall 0.9% @5% FAR — **not improved** |
+
+## 4. Models improved or not improved
+- **Improved:** none.
+- **Not improved / failed / blocked:** Volve XGBoost (negative R²), Volve LSTM (lost to persistence), 3W IsolationForest (0.9% recall), Sorush cross-field transfer (BLOCKED — feature contract), M-02/M-04/M-05/Bearing/ESP/Federated (no compatible new dataset; retained on original data).
+- These failures are reported honestly, not concealed.
+
+## 5. Tests executed & outcomes
+- `python -I inspect_model_metas.py` — safe metadata disassembly (no unpickle): confirmed algorithm identities.
+- `python -I dof_volve_xgb.py` — Volve XGBoost train+eval: completed, negative R².
+- `python -I dof_volve_lstm.py` — Volve LSTM train+eval: completed, lost to persistence.
+- `python -I dof_3w_acquire.py` — 3W selective download + inspect: 24 files, SHA-256 verified.
+- `python -I dof_3w_isoforest.py` — 3W IsolationForest train+eval: completed, 0.9% recall @5% FAR.
+- Git integrity: `git ls-remote origin` (authoritative remote HEAD), `git merge-base --is-ancestor`, `git cat-file -e` on all 22 model blobs.
+
+## 6. Git commits & push
+- **Worktree branch:** `parsa-dev` (created from `origin/parsa`=`7028dbd`).
+- **Commit(s):** see `git log parsa-dev` after this session — staged in-scope files only (8 reports + 4 corrected docs + new artifacts/datasets/manifests + scripts). The **372 mode-only modifications are excluded** (they live on the separate `parsa` checkout and are never staged).
+- **Push target:** `origin/parsa`. Local `parsa-dev` is a fast-forward of `7028dbd` (no force, no rewrite, no `main` touched). Push status is reported in the final reply.
+
+## 7. Remaining blockers
+1. **Overlap > 80%** — BLOCKED (official formula not found anywhere in the repo; see `DOF_OVERLAP_ACCEPTANCE_REPORT.md`).
+2. **TRL-5** — not achieved for any model (relevant-environment real-oilfield validation failed/blocked for all attempted).
+3. **Sorush cross-field transfer** — BLOCKED (Volve lacks oil_gravity + GLR features).
+4. **M-05 real-oilfield RUL** — BLOCKED (no real run-to-failure dataset).
+5. **M-03/M-04 persistence gate** — unresolved (LSTM loses to persistence on both Pump and Volve).
+6. **3W anomaly at usable FAR** — IsolationForest on raw sensors does not separate same-well subtle anomalies.
+
+## 8. Exact next execution step
+The highest-value next steps (any one unblocks a model toward TRL-5), in priority order:
+1. **M-01 anomaly feature engineering (within IsolationForest family):** replace raw-sensor per-row features with windowed statistics / derivatives and re-evaluate on 3W at 5% FAR — may recover recall without changing the algorithm.
+2. **M-03 forecast target/strategy:** forecast a differenced or rate-of-change target, or shorter horizon, to give the LSTM a chance to beat persistence on Volve (architecture preserved).
+3. **Sorush cross-field:** acquire a dataset that includes oil_gravity + GLR (or engineer proxies) to enable `sorush_ql.pkl` transfer evaluation.
+4. **Overlap:** obtain the official formula from the PM to unblock the 80% criterion.
+
+## 9. Separation of verified facts from estimates
+- **Verified:** all commit SHAs, file SHA-256, model algorithm identities (meta disassembly), all training metrics (printed by execution), remote state (`git ls-remote`), 372 mode-only preservation.
+- **Estimates/assumptions:** none presented as fact. Sample-size limitations and wide confidence are stated explicitly in the validation report.
