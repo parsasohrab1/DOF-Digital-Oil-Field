@@ -39,7 +39,7 @@ Hardcoded-literal locations in the original code: `mlflow_integration.py:115`
 | `archive (1).zip` → CWRU Bearing | CWRU **laboratory** vibration (public benchmark) | 2,300 rows / 10 fault sub-classes | classification (4 classes) | Bearing fault model |
 | `archive (2).zip` → Pump Sensor | **Real industrial** pump sensor log (Kaggle) | 220,320 rows / 152 days | anomaly detection + forecasting | Anomaly + Forecast models |
 | `features.csv` → ESP features | ESP vibration-derived features, 11 ESPs | 6,032 rows / 5 fault classes | classification | Failure model + Federated |
-| `13202_..._ESM.xlsx` → Sorush field | **Real field** production (Barjouei et al. 2021) | 7,245 rows | regression (QL) | Sorush QL model |
+| `13202_..._ESM.xlsx` → Sorush field | **Real field** production (Barjouei et al. 2021) | 7,245 rows | regression (QL) | Sorush QL model (XGBoost) |
 | `s13202-...-4.pdf` | Journal paper | — | reference | Sorush column meaning + benchmark |
 
 Origins are preserved honestly: C-MAPSS is **simulated** (not field oil/gas),

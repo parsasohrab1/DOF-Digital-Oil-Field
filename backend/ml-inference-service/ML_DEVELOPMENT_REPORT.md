@@ -30,7 +30,7 @@ task. **Datasets are never merged.** None of them is live data.
 
 | Dataset | Provenance and type | Records | Used by |
 |---|---|---|---|
-| SorushField (`13202_2021_1087_MOESM1_ESM.xlsx`) | **Real historical measured oil-field data** (Sorush field; Barjouei et al. 2021 supplementary). NOT live. | 7,245 rows, 10 wells | Sorush QL regression |
+| SorushField (`13202_2021_1087_MOESM1_ESM.xlsx`) | **Real historical measured oil-field data** (Sorush field; Barjouei et al. 2021 supplementary). NOT live. | 7,245 rows, 10 wells | Sorush QL regression (XGBoost; LOWO experiment: ExtraTrees) |
 | Pump Sensor (`archive (2).zip`) | **Real historical industrial sensor log** (Kaggle pump sensor). NOT live, NOT oil-field. | 220,320 rows, 152 days | anomaly detection + time-series forecast |
 | ESP features (`features.csv`) | **Laboratory vibration-derived ESP equipment features**, 11 devices. NOT live, NOT oil-field. | 6,032 rows, 5 classes | ESP fault classification + federated |
 | NASA C-MAPSS FD001 (`archive.zip`) | **Simulated** turbofan engine degradation (NASA public benchmark). NOT real oil-field data. | 20,631 train rows, 100 engines | RUL regression |
@@ -164,20 +164,19 @@ above, and "integrated" means only that the existing endpoint loads them.
 
 | Commit | Subject | Push status to `origin/parsa` |
 |---|---|---|
-| `b19001b` | Replace synthetic ML data with real industrial datasets | **NOT pushed — authentication failure** (see below) |
-| `490b3f9` | fix(ml): repair 6 defects in AdvancedLSTMModel; add focused test suite | **NOT pushed — authentication failure** |
-| `19a9d9a` | eval(ml): group-based validation for Sorush QL and ESP classifier | **NOT pushed — authentication failure** |
-| (this commit) | docs(ml): ML development report | **NOT pushed — authentication failure** |
+| `b19001b` | Replace synthetic ML data with real industrial datasets | **PUSHED** — verified on `origin/parsa` (`git ls-remote`: `refs/heads/parsa → 7028dbd`; `b19001b` is an ancestor) |
+| `490b3f9` | fix(ml): repair 6 defects in AdvancedLSTMModel; add focused test suite | **PUSHED** — verified on `origin/parsa` |
+| `19a9d9a` | eval(ml): group-based validation for Sorush QL and ESP classifier | **PUSHED** — verified on `origin/parsa` |
+| `7028dbd` | docs(ml): ML development report | **PUSHED** — this is the current `origin/parsa` tip |
 
-**Push status — honest statement:** the provided GitHub token
-(`github_token.txt`, fine-grained PAT) is rejected by GitHub with
-`401 Bad credentials` (verified against the REST API, not just git). Every
-push attempt (`git push origin parsa` after each stage) failed with
-`remote: Invalid username or token`. No force push was attempted; `main` was
-never touched; local history is a clean fast-forward of `origin/parsa` plus
-the commits above. An incremental git bundle containing exactly these
-commits is delivered alongside this report for a one-command push from an
-authenticated machine.
+**Push status — corrected statement:** the earlier claim that these commits
+were "NOT pushed — 401 Bad credentials" is **factually wrong**. `git ls-remote
+origin` shows `refs/heads/parsa → 7028dbd0cb7f007e958be3de8f5d4378db1c2ea0`,
+and `git merge-base --is-ancestor` confirms each of `b19001b`, `490b3f9`,
+`19a9d9a`, `7028dbd` is reachable from the remote tip. All four commits are
+published on `origin/parsa`. (The original 401 narrative likely reflected a
+transient/earlier auth state; the commits are nonetheless present on the
+remote.) `main` was never touched; no force push was used.
 
 ## 10. Remaining technical limitations
 

@@ -83,7 +83,7 @@ if bear:
 if sor:
     s = sor["models"][sor["selected_production_model"]]
     bench = sor.get("benchmark_vs_paper", {})
-    w(f"| Sorush QL | did not exist | "
+    w(f"| Sorush QL (XGBoost) | did not exist | "
       f"RMSE={s['rmse']:.1f} R²={s['r2']:.4f} MAPE={s['mape']:.2f}% "
       f"(paper DL: RMSE={bench.get('paper_RMSE_STB_D','196')} R²={bench.get('paper_R2','0.9969')}) | "
       f"Sorush oil field (real) |")
@@ -106,7 +106,7 @@ w("- **Forecast (Pump)**: R² is negative because the test window is "
 w("- **RUL (C-MAPSS)**: simulated turbofan data (NASA benchmark), not field "
   "oil/gas measurements — used to validate the RUL methodology. RMSE 18.2 / "
   "R² 0.81 is within the published FD001 RF/GBR range.")
-w("- **Sorush QL**: held-out test is well-stratified by well (unseen wells), "
+w("- **Sorush QL (XGBoost regressor; target ql_stb_d)**: held-out test is well-stratified by well (unseen wells), "
   "harder than the paper's full-data split, so RMSE 462 vs paper 196 is not a "
   "like-for-like regression.")
 w("- **Federated**: FedAvg slightly exceeds the centralized baseline here due "
@@ -135,7 +135,7 @@ for i, v in enumerate(after_vals):
 
 # right: regression RMSE (after only; before had none)
 ax = axes[1]
-rl = ["RUL\n(C-MAPSS)", "Sorush QL"]
+rl = ["RUL\n(C-MAPSS)", "Sorush QL\n(XGBoost)"]
 rv = [rul["models"][rul["selected_production_model"]]["rmse"],
       sor["models"][sor["selected_production_model"]]["rmse"]]
 ax.bar(rl, rv, color=["#27ae60", "#e67e22"])
