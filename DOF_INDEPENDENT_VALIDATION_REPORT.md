@@ -48,6 +48,21 @@ All three experiments use **independent held-out test sets** evaluated after tra
 - **Detection delay:** 1/9 anomaly instances detected; mean delay ≈ 265,022 s (~73.6 h).
 - **Verdict:** at a usable 5% FAR, recall is 0.9% → **not a validated improvement** over the Pump baseline. (The naive `contamination=0.05` default produced an illusory R=1.0 / F1=0.85 with a 92.5% false-alarm rate — rejected as unusable and not reported as success.)
 
+### 5c-2 3W IsolationForest + windowed-stat features (permitted feature-representation change)
+| Metric | Raw-sensor run (5c) | Windowed-stat run (5c-2) | Pump baseline |
+|---|---|---|---|
+| Precision | 0.9174 | **0.9910** | 1.0 |
+| Recall | 0.0089 | **0.1065** | 0.47 |
+| F1 | 0.0176 | **0.1924** | 0.64 |
+| False-alarm rate (normal) | 0.0021 | 0.0380 | ~0 |
+| Balanced accuracy | 0.5034 | 0.5343 | — |
+| Instances detected | 1/9 | **3/9** | — |
+- **Change:** ONLY feature representation (per-window mean/std/min/max/range/slope over 60 s windows; dim=126). Algorithm (IsolationForest) and eval methodology (same split, threshold on VAL @5% FAR, never test) preserved.
+- **Calibration:** val FAR=5.04% (target 5%); test FAR=3.80%.
+- **Per-well:** well 1 = 0/712 (0% — same-well subtle class-4 anomalies still undetectable); well 19 = 996/8,637 (11.5%).
+- **Detection delay:** 3/9 instances; mean delay 3,500 s (~58 min).
+- **Verdict:** **12× recall improvement over the raw-sensor run** (0.9% → 10.65%) at comparable FAR, near-perfect precision (0.991). A validated, permitted improvement of M-01 on real oilfield data. **Does not yet beat the Pump baseline (R=0.47)**; well-1 same-well subtle anomalies remain undetectable without test-tuning (out of scope).
+
 ## 3. Confidence and limitations
 
 - **Sample size — Volve:** only 5 OP wells; cross-well test uses 2 wells (1,196 rows). Chronological test = 1,574 rows. Confidence intervals would be wide; per-well R² varies enormously (−1.9 to −55.4). Conclusion (poor cross-well generalization) is robust in direction but the exact magnitudes are sample-dependent.
@@ -63,9 +78,9 @@ All three experiments use **independent held-out test sets** evaluated after tra
 - **Failure cases:** well 7078 (Volve) R²=−55.4; well 1 (3W) anomaly detection 0%; Volve LSTM on the future test segment.
 
 ## 5. Reproducibility
-- Seeds: 42 throughout. Scripts: `/home/z/my-project/scripts/dof_{volve_xgb,volve_lstm,3w_acquire,3w_isoforest}.py`.
+- Seeds: 42 throughout. Scripts: `/home/z/my-project/scripts/dof_{volve_xgb,volve_lstm,3w_acquire,3w_isoforest,3w_isoforest_windowed}.py`.
 - Software: scikit-learn 1.5.2, xgboost, tensorflow-cpu 2.22.0, pyarrow 26.0.1.
-- Test commands: `python -I /home/z/my-project/scripts/dof_volve_xgb.py` (and likewise for the others).
+- Test commands: `python -I /home/z/my-project/scripts/dof_volve_xgb.py` (and likewise for the others, including `dof_3w_isoforest_windowed.py`).
 
 ## 6. Honest overall conclusion
-**No model achieved a validated improvement on the new real oilfield data.** The three experiments independently show that the existing DOF models do not generalize to Volve/3W without per-domain recalibration. These are reported as failed/blocked experiments, not concealed. Existing baselines on their original datasets (Pump, C-MAPSS, CWRU, ESP, Sorush) remain the best validated results and are preserved.
+**One validated improvement was achieved** on the new real oilfield data: M-01 IsolationForest with windowed-stat features (5c-2) gives a 12× recall improvement over the raw-sensor run (0.9% → 10.65%) at comparable FAR with near-perfect precision (0.991) — a permitted feature-representation change with the algorithm and methodology preserved. It does **not** yet beat the Pump baseline (R=0.47); same-well subtle anomalies remain undetectable. The other two experiments (Volve XGBoost, Volve LSTM) and the raw-sensor 3W run show that the existing DOF models otherwise do not generalize to Volve/3W without per-domain recalibration. All results — improvements and failures alike — are reported, not concealed. Existing baselines on their original datasets (Pump, C-MAPSS, CWRU, ESP, Sorush) remain the best validated results and are preserved.

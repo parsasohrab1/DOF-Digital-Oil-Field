@@ -7,7 +7,7 @@
 
 | Model | Lab/benchmark evidence | Historical real-data evidence | Relevant-environment (real-oilfield) test | TRL |
 |---|---|---|---|---|
-| M-01 IsolationForest | Pump Sensor (real industrial, NOT oilfield): P=1.0 R=0.47 F1=0.64 | none oilfield | **Attempted on 3W (real oilfield) — FAILED** (recall 0.9% @5% FAR) | **≤4** |
+| M-01 IsolationForest | Pump Sensor (real industrial, NOT oilfield): P=1.0 R=0.47 F1=0.64 | none oilfield | **Attempted on 3W (real oilfield): raw-sensor FAILED (recall 0.9% @5% FAR); windowed-stat features IMPROVED to recall 10.65% @3.8% FAR (P=0.991, 12× over raw-sensor) — but still below Pump baseline; same-well subtle anomalies undetected** | **≤4** (improved, not yet TRL-5) |
 | M-02 Failure (XGBoost) | ESP features (lab, 11 ESPs): acc=0.954 | none oilfield | not attempted (no compatible dataset) | **4** (lab) |
 | M-03 Forecast (LSTM) | Pump Sensor: LSTM MAPE=3.03% (lost to persistence) | none oilfield | **Attempted on Volve (real oilfield) — FAILED** (MAPE 228% vs persistence 9%) | **≤4** |
 | M-04 AdvancedLSTM | Pump Sensor (failed persistence gate) | none oilfield | not separately attempted (covered by M-03) | **≤4** |

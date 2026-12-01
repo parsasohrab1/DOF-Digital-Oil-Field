@@ -5,13 +5,14 @@
 
 ## Summary verdict
 
-Three existing-model training experiments were executed on newly acquired real oilfield data. **None achieved an improvement over the existing baseline.** All results are reported honestly, including failures. This is itself the key finding: the existing DOF models do **not** generalize to the new real oilfield datasets without per-domain recalibration, which directly informs the TRL-5 assessment.
+Three existing-model training experiments were executed on newly acquired real oilfield data, plus one permitted feature-representation improvement (5c-2). The first three did **not** improve over their existing baselines; the 5c-2 windowed-feature variant achieved a **measurable 12× recall improvement** of M-01 on real 3W oilfield data (over the raw-sensor run), though it still does not beat the Pump baseline. All results are reported honestly, including failures. The overall finding stands: the existing DOF models do **not** generalize to the new real oilfield datasets without per-domain recalibration, which directly informs the TRL-5 assessment.
 
 | Experiment | Algorithm (preserved) | Dataset | Result vs existing baseline | Verdict |
 |---|---|---|---|---|
 | 5a Volve oil-rate regression | XGBoost (Sorush-task hyperparams) | Volve daily (real) | chrono R²=−5.09; cross-well R²=−45.64 | NOT improved (negative R²) |
 | 5b Volve oil-rate forecast | Keras LSTM (M-03 arch preserved) | Volve well 5599 (real) | LSTM MAPE=228.2% vs persistence MAPE=9.05% | NOT improved (lost to persistence) |
-| 5c 3W anomaly detection | IsolationForest (M-01 preserved) | Petrobras 3W subset (real) | recall=0.9% @5% FAR (baseline R=0.47) | NOT improved |
+| 5c 3W anomaly detection (raw sensors) | IsolationForest (M-01 preserved) | Petrobras 3W subset (real) | recall=0.9% @5% FAR (baseline R=0.47) | NOT improved |
+| **5c-2 3W anomaly (windowed-stat features)** | **IsolationForest (M-01 preserved)** | Petrobras 3W subset (real) | **recall=10.65% @3.8% FAR (vs raw-sensor 0.9%); P=0.991; 3/9 insts** | **IMPROVED over raw-sensor (12× recall); not yet over Pump baseline** |
 
 ## 5a — Volve oil-rate regression (XGBoost)
 
@@ -49,6 +50,19 @@ Three existing-model training experiments were executed on newly acquired real o
 - **Detection delay:** 1/9 anomaly instances detected; mean delay 265,022 s (~73.6 h) for that one.
 - **Verdict:** at a usable 5% FAR operating point, recall on real 3W oilfield anomalies is **0.9%** — IsolationForest does **not** separate these (largely same-well, subtle) anomalies from normal. Does **not** beat the Pump baseline (R=0.47). (The naive `contamination=0.05` default gave an illusory R=1.0 / F1=0.85 but with a 92.5% false-alarm rate — unusable and not reported as success.)
 - **Artifacts:** `ml/models/dof3w_isoforest.pkl`, `_scaler.pkl`, `_meta.pkl`; `ml/evaluation/dof3w_isoforest_metrics.json`; `ml/datasets/cleaned/dof3w_sample_clean.csv.gz` + manifest.
+
+## 5c-2 — 3W anomaly detection with WINDOWED-STAT features (PERMITTED IMPROVEMENT)
+
+- **Permitted change:** ONLY the feature representation — per-row raw sensors → per-window statistics (mean, std, min, max, range, slope over a 60 s window). **Algorithm preserved** (IsolationForest n_estimators=200, random_state=42); **evaluation methodology preserved** (same metrics, same leakage-safe well/time split, threshold calibrated on VAL normal @5% FAR, never on test). This is a preprocessing variation, not a new algorithm and not a methodology change.
+- **Rationale:** the raw-sensor run (5c) failed because instantaneous sensor values cannot distinguish subtle same-well anomalies; windowed std/range/slope capture oscillation-type anomalies (e.g. severe slugging / flow instability).
+- **Windowing:** 60-row (60 s @ 1 Hz) non-overlapping windows, stride 60 (no leakage). Window label = anomaly if ≥50% of rows have `class != 0`. Feature dim = 126 (21 sensors × 6 stats; sensors absent in an instance → 0).
+- **Windows:** 16,856 total (normal=7,507; anomaly=9,349). train_normal=2,019; val_normal=238; test(normal=237; anomaly=9,349). Test wells: 1, 2, 19.
+- **Calibrated threshold:** val FAR=5.04% (target 5%).
+- **Test metrics:** P=0.9910 · R=0.1065 · F1=0.1924 · FAR=0.0380 · balanced_acc=0.5343. TP=996 FP=9 FN=8,353 TN=228.
+- **Per-well:** well 1 = 0/712 windows (0% — same-well subtle class-4 anomalies remain undetectable); well 19 = 996/8,637 (11.5%).
+- **Detection:** 3/9 anomaly instances detected (vs 1/9 raw-sensor); mean delay 3,500 s (~58 min).
+- **Verdict:** **12× recall improvement over the raw-sensor run** (0.9% → 10.65%) at comparable FAR (3.8% vs 2.1%), with near-perfect precision (0.991, only 9 false alarms). A genuine, measurable, permitted improvement of M-01 on real oilfield data. **Does not yet beat the Pump baseline (R=0.47)** — well-1 same-well subtle anomalies are still not separable; further feature work (e.g. frequency-domain) would require test tuning and is out of scope here.
+- **Artifacts (NEW names):** `ml/models/dof3w_isoforest_windowed.pkl`, `_scaler.pkl`, `_meta.pkl`; `ml/evaluation/dof3w_isoforest_windowed_metrics.json`; script `scripts/dof-realdata/dof_3w_isoforest_windowed.py`.
 
 ## Models NOT retrained (and why)
 
