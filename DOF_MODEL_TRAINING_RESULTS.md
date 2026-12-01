@@ -11,6 +11,7 @@ Three existing-model training experiments were executed on newly acquired real o
 |---|---|---|---|---|
 | 5a Volve oil-rate regression | XGBoost (Sorush-task hyperparams) | Volve daily (real) | chrono R²=−5.09; cross-well R²=−45.64 | NOT improved (negative R²) |
 | 5b Volve oil-rate forecast | Keras LSTM (M-03 arch preserved) | Volve well 5599 (real) | LSTM MAPE=228.2% vs persistence MAPE=9.05% | NOT improved (lost to persistence) |
+| 5b-2 Volve forecast (differenced target) | Keras LSTM (M-03 arch preserved; target=Δoil_rate) | Volve well 5599 (real) | diff-LSTM MAPE=4361.2% vs persistence 9.05% (0/5 wells); recon check passes | NOT improved (cumulative error compounding) |
 | 5c 3W anomaly detection (raw sensors) | IsolationForest (M-01 preserved) | Petrobras 3W subset (real) | recall=0.9% @5% FAR (baseline R=0.47) | NOT improved |
 | **5c-2 3W anomaly (windowed-stat features)** | **IsolationForest (M-01 preserved)** | Petrobras 3W subset (real) | **recall=10.65% @3.8% FAR (vs raw-sensor 0.9%); P=0.991; 3/9 insts** | **IMPROVED over raw-sensor (12× recall); not yet over Pump baseline** |
 
@@ -37,6 +38,18 @@ Three existing-model training experiments were executed on newly acquired real o
 - **Ridge lag-baseline:** RMSE=30.32 · MAE=26.84 · R²=−34.79 · MAPE=251.23%
 - **Verdict:** LSTM **does not beat persistence** (Δ MAPE = −219.12 pp). Volve oil_rate is smooth/slowly-declining → persistence is near-perfect (R²=0.90) and the LSTM fails on the distribution-shifted future window. **This confirms the known M-03/M-04 persistence-gate failure now also on real oilfield data** (previously seen only on the near-constant Pump channel).
 - **Artifacts:** `ml/models/volve_forecast_lstm.h5`, `_scaler.pkl`, `_params.pkl`, `_meta.pkl`; `ml/evaluation/volve_forecast_lstm_metrics.json`.
+
+## 5b-2 — Volve oil-rate forecast on a DIFFERENCED target (M-03 architecture preserved)
+
+- **Controlled experiment:** ONLY the target transformation changes — `oil_rate` level series → first difference `d[t]=s[t]-s[t-1]` (rate-of-change). **Architecture preserved EXACTLY** (same `build_lstm`: LSTM(50)x2 + Dense(25) + Dense(24), Adam(1e-3), mse, SEQ=60, HORIZON=24, 15 epochs, seed 42). **Evaluation methodology preserved** (chronological 70/15/15, MinMaxScaler fit on TRAIN diffs only, persistence on the SAME test sequences).
+- **Compatibility (Phase 2):** the M-03 contract is "single-channel scalar seq → horizon vector." A differenced series is the same contract → **COMPATIBLE** (target transform only; no architecture/algorithm change). Reconstruction: `level[t+h] = anchor + cumsum(d_hat[0:h])`, anchor = last known actual level (no future leakage).
+- **Motivation (a priori, NOT test-driven):** the level series is smooth with a decline trend, so level-persistence (MAPE 9.05%) is near-optimal and the level-LSTM lost (MAPE 228%). Differencing removes the trend, forcing the LSTM to model day-to-day changes; if it captures the mean decline it could beat flat persistence.
+- **Primary well 5599 (3,105 daily pts; 383 test seqs):** diff-LSTM reconstructed RMSE=539.84 · MAE=474.87 · R²=−11342.6 · MAPE=4361.2% vs level-persistence RMSE=1.63 · MAE=1.08 · R²=0.8965 · MAPE=9.05%.
+- **Reconstruction correctness:** max|reconstruct(actual d) − actual level| = 2.34e-04 ≈ 0 → the reconstruction logic is **verified correct**; the failure is genuinely the model, not a bug.
+- **Per-well generalization (M-03 differenced, trained per-well):** 0/5 wells beat persistence — 5351: 1096% vs 9.8%; 5599: 4361% vs 9.1%; 7078: 18.6% vs 4.9%; 7289: 25.6% vs 23.2%; 7405: 894% vs 448%.
+- **Root cause (honest):** cumulative error compounding — the LSTM cannot forecast noisy day-to-day differences accurately enough; small per-step biases accumulate over the 24-step horizon and blow up the reconstructed levels (RMSE 539 vs persistence 1.6). The series' smoothness keeps persistence dominant. Differencing made the result **worse** than the level target (228% → 4361%).
+- **Verdict:** **NOT improved** — failed the persistence gate on every well. The M-03 LSTM cannot beat persistence on Volve oil_rate with either a level or differenced target. Reported honestly; no test-tuning attempted (would violate the protocol).
+- **Artifacts (NEW names, originals untouched):** `ml/models/volve_forecast_lstm_diff.h5`, `_scaler.pkl`, `_params.pkl`, `_meta.pkl`; `ml/evaluation/volve_forecast_lstm_diff_metrics.json`; script `scripts/dof-realdata/dof_volve_lstm_diff.py`.
 
 ## 5c — 3W anomaly detection (IsolationForest, M-01 preserved)
 

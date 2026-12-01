@@ -1,0 +1,69 @@
+{
+  "task": "forecasting",
+  "dataset": "volve_daily_production",
+  "model": "volve_forecast_lstm_diff",
+  "algorithm": "Keras LSTM (M-03 arch, target=differenced oil_rate)",
+  "well": 5599,
+  "diff_lstm_reconstructed": {
+    "rmse": 539.8395385742188,
+    "mae": 474.8651123046875,
+    "r2": -11342.642578125,
+    "mape": 4361.21728515625
+  },
+  "level_persistence": {
+    "rmse": 1.6302915811538696,
+    "mae": 1.0787018537521362,
+    "r2": 0.8965444564819336,
+    "mape": 9.045722007751465
+  },
+  "reconstruction_max_abs_err": 0.00023365020751953125,
+  "beats_persistence_mape": false,
+  "mape_delta_pp": -4352.1715631484985,
+  "per_well": [
+    {
+      "well": 5351,
+      "diff_lstm_mape": 1096.0032958984375,
+      "persistence_mape": 9.830721855163574,
+      "beats": false
+    },
+    {
+      "well": 5599,
+      "diff_lstm_mape": 4361.21728515625,
+      "persistence_mape": 9.045722007751465,
+      "beats": false
+    },
+    {
+      "well": 7078,
+      "diff_lstm_mape": 18.62242889404297,
+      "persistence_mape": 4.925431251525879,
+      "beats": false
+    },
+    {
+      "well": 7289,
+      "diff_lstm_mape": 25.577608108520508,
+      "persistence_mape": 23.229028701782227,
+      "beats": false
+    },
+    {
+      "well": 7405,
+      "diff_lstm_mape": 894.4317016601562,
+      "persistence_mape": 447.814453125,
+      "beats": false
+    }
+  ],
+  "per_well_beat_count": "0/5",
+  "original_level_lstm_reference": {
+    "lstm_mape": 228.16224670410156,
+    "persistence_mape": 9.045722007751465,
+    "lstm_r2": -22.75699806213379,
+    "persistence_r2": 0.8965444564819336
+  },
+  "leakage_checks": {
+    "differencing_uses_past_only": true,
+    "scaler_fit_on_train_diffs_only": true,
+    "reconstruction_anchor_is_last_known_actual": true,
+    "test_period_held_out": true,
+    "no_future_info_in_features_or_normalization": true
+  },
+  "compatibility": "M-03 contract = scalar seq->horizon vector; differenced series is the same contract -> COMPATIBLE (target transform only, no arch change)"
+}

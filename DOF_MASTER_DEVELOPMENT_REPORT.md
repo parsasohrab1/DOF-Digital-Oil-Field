@@ -28,18 +28,20 @@
 |---|---|---|---|
 | Volve oil-rate regression | XGBoost (Sorush hyperparams) | Volve | chrono R²=−5.09; cross-well R²=−45.64 — **not improved** |
 | Volve forecast | Keras LSTM (M-03 arch) | Volve well 5599 | MAPE 228% vs persistence 9% — **lost to persistence** |
+| Volve forecast (differenced target) | Keras LSTM (M-03 arch; target=Δoil_rate) | Volve 5 wells | MAPE 4361% vs persistence 9% (0/5 wells); recon check passes — **lost (cumulative error compounding)** |
 | 3W anomaly (raw sensors) | IsolationForest (M-01) | 3W | recall 0.9% @5% FAR — **not improved** |
 | **3W anomaly (windowed-stat features)** | **IsolationForest (M-01)** | 3W | **recall 10.65% @3.8% FAR, P=0.991, 3/9 insts — 12× over raw-sensor (improvement)** |
 
 ## 4. Models improved or not improved
 - **Improved:** M-01 anomaly detector — windowed-stat feature representation (algorithm preserved) gives **12× recall improvement** over the raw-sensor run on real 3W oilfield data (0.9% → 10.65%) at comparable FAR, near-perfect precision (0.991). Does **not** yet beat the Pump baseline (R=0.47); same-well subtle anomalies remain undetectable.
-- **Not improved / failed / blocked:** Volve XGBoost (negative R²), Volve LSTM (lost to persistence), 3W raw-sensor IsolationForest (0.9% recall), Sorush cross-field transfer (BLOCKED — feature contract), M-02/M-04/M-05/Bearing/ESP/Federated (no compatible new dataset; retained on original data).
+- **Not improved / failed / blocked:** Volve XGBoost (negative R²), Volve LSTM on level target (lost to persistence, MAPE 228%), Volve LSTM on differenced target (lost to persistence on 0/5 wells, MAPE 4361% — cumulative error compounding; reconstruction logic verified correct), 3W raw-sensor IsolationForest (0.9% recall), Sorush cross-field transfer (BLOCKED — feature contract), M-02/M-04/M-05/Bearing/ESP/Federated (no compatible new dataset; retained on original data).
 - These failures are reported honestly, not concealed.
 
 ## 5. Tests executed & outcomes
 - `python -I inspect_model_metas.py` — safe metadata disassembly (no unpickle): confirmed algorithm identities.
 - `python -I dof_volve_xgb.py` — Volve XGBoost train+eval: completed, negative R².
 - `python -I dof_volve_lstm.py` — Volve LSTM train+eval: completed, lost to persistence.
+- `python -I dof_volve_lstm_diff.py` — Volve LSTM on differenced target (M-03 arch preserved): completed, lost to persistence on 0/5 wells (MAPE 4361% vs 9%); reconstruction logic verified correct (max err 2.3e-4).
 - `python -I dof_3w_acquire.py` — 3W selective download + inspect: 24 files, SHA-256 verified.
 - `python -I dof_3w_isoforest.py` — 3W IsolationForest train+eval: completed, 0.9% recall @5% FAR.
 - `python -I dof_3w_isoforest_windowed.py` — 3W IsolationForest + windowed-stat features: **12× recall improvement** (0.9%→10.65%), P=0.991 @3.8% FAR.
