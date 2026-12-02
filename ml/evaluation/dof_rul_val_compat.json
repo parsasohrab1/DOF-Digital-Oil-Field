@@ -1,0 +1,29 @@
+{
+  "loaded_type": "HistGradientBoostingRegressor",
+  "feature_names_match_meta": true,
+  "input_shape_expected": [
+    100,
+    17
+  ],
+  "n_features_in": 17,
+  "prediction_shape": [
+    100
+  ],
+  "prediction_shape_expected": [
+    100
+  ],
+  "predictions_finite": true,
+  "prediction_sample": [
+    112.7,
+    113.5,
+    112.7,
+    113.88,
+    112.28
+  ],
+  "scaler_matches_production": true,
+  "n_iter_": 200,
+  "early_stopping": false,
+  "artifact": "ml/models/rul_histgb_direct_experiment.pkl",
+  "production_untouched": true,
+  "verdict": "PASS"
+}

@@ -1,0 +1,22 @@
+{
+  "estimator": "histgb_direct",
+  "config": {
+    "max_iter": 200,
+    "max_depth": 4,
+    "learning_rate": 0.1,
+    "random_state": 42,
+    "early_stopping": false
+  },
+  "fit_s": 0.3129,
+  "total_pipeline_s": 0.3161,
+  "peak_ram_mb": 184.0,
+  "test": {
+    "rmse": 18.168465410167364,
+    "mae": 13.099964780465452,
+    "r2": 0.808848835279486
+  },
+  "n_iter_": 200,
+  "seed": 42,
+  "train_rows": 16138,
+  "n_features": 17
+}

@@ -1,0 +1,21 @@
+{
+  "estimator": "gbr",
+  "config": {
+    "n_estimators": 200,
+    "max_depth": 4,
+    "learning_rate": 0.1,
+    "random_state": 42
+  },
+  "fit_s": 10.6042,
+  "total_pipeline_s": 10.6059,
+  "peak_ram_mb": 186.0,
+  "test": {
+    "rmse": 18.173744157292973,
+    "mae": 13.056961955304969,
+    "r2": 0.8087377433161482
+  },
+  "n_iter_": 200,
+  "seed": 42,
+  "train_rows": 16138,
+  "n_features": 17
+}

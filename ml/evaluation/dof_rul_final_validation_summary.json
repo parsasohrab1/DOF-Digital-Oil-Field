@@ -1,0 +1,62 @@
+{
+  "gbr": {
+    "fit_runs_s": [
+      10.6401,
+      10.6042,
+      10.967
+    ],
+    "fit_median_s": 10.6401,
+    "total_median_s": 10.6417,
+    "peak_ram_mb": 186.0,
+    "test": {
+      "rmse": 18.173744157292973,
+      "mae": 13.056961955304969,
+      "r2": 0.8087377433161482
+    },
+    "n_iter": 200,
+    "config": {
+      "n_estimators": 200,
+      "max_depth": 4,
+      "learning_rate": 0.1,
+      "random_state": 42
+    }
+  },
+  "histgb_direct": {
+    "fit_runs_s": [
+      0.2863,
+      0.3255,
+      0.3129
+    ],
+    "fit_median_s": 0.3129,
+    "total_median_s": 0.3161,
+    "peak_ram_mb": 184.0,
+    "test": {
+      "rmse": 18.168465410167364,
+      "mae": 13.099964780465452,
+      "r2": 0.808848835279486
+    },
+    "n_iter": 200,
+    "config": {
+      "max_iter": 200,
+      "max_depth": 4,
+      "learning_rate": 0.1,
+      "random_state": 42,
+      "early_stopping": false
+    }
+  },
+  "speedup_x": 34.0,
+  "fit_reduction_pct": 97.1,
+  "d_rmse": -0.005,
+  "d_mae": 0.043,
+  "d_r2": 0.0001,
+  "tol_rmse": 0.363,
+  "gates": {
+    "A_perf_30pct": "PASS",
+    "B_quality": "PASS",
+    "C_leakage_repro": "PASS",
+    "D_compat": "PASS"
+  },
+  "leakage_verdict": "PASS",
+  "compat_verdict": "PASS",
+  "final_status": "VALIDATED EXPERIMENTAL CANDIDATE"
+}

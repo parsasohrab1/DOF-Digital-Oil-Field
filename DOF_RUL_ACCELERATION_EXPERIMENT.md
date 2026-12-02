@@ -176,3 +176,54 @@ The experimental `HistGradientBoostingRegressor` achieves a **97.9% fit-time red
 ---
 
 *All measurements are wall-clock from `time.perf_counter()` (3-run median) and `resource.getrusage` peak RSS on the 2-core sandbox (§7). Original `rul_turbofan.pkl` and production inference code are preserved untouched.*
+
+---
+
+## 16. Final independent validation (Workstream A — 2026-12-02)
+
+An independent re-validation was performed on the **direct-swap** configuration specifically (`HistGradientBoostingRegressor(max_iter=200, max_depth=4, learning_rate=0.1, random_state=42, early_stopping=False)`), distinct from the HP+ES artifact saved as `rul_histgb_experiment.pkl`. The direct-swap was measured (not previously saved) in §8; this validation re-runs it independently and saves it as a new artifact `rul_histgb_direct_experiment.pkl`. Script: `scripts/dof-perf/dof_rul_final_validation.py`.
+
+### 16.1 Engine-level leakage audit (A2) — VERDICT: PASS
+
+| Check | Result |
+|---|---|
+| 1. Train ∩ val engine overlap (both from train_FD001) | **none** — 80 train / 20 val engines, disjoint |
+| 2. Test = official FD001 protocol (1 row/engine, last cycle) | PASS — 100 test engines, 100 rows |
+| 2b. Test unit-ID overlap with train is the standard FD001 re-numbering (separate physical engines), not leakage | documented |
+| 3. Scaler fit on train only (refit matches loaded; production `rul_turbofan_scaler.pkl` matches train-fit) | PASS |
+| 4. HP selection never uses test | PASS — direct-swap has **no HP search** (fixed config = GBR's HP) |
+| 5. No test-derived preprocessing / feature selection | PASS |
+| 6. All 17 features identical meaning + ordering across train/val/test | PASS |
+| 7. Target clipping: train RUL clipped at 125; test/val evaluated vs true unclipped RUL (test RUL max > 125) | PASS |
+| **Direct-swap has NO internal early-stopping split** (`early_stopping=False`) → no same-engine-cycle leakage in stopping | PASS — this is the key advantage over the HP+ES variant (§11 caveat) |
+
+### 16.2 Three independent timing measurements (A3) — separate OS process per run
+
+| Estimator | Run 1 | Run 2 | Run 3 | Median |
+|---|---:|---:|---:|---:|
+| Original GBR (fit, s) | 10.640 | 10.604 | 10.967 | **10.640** |
+| Direct-swap HistGBR (fit, s) | 0.286 | 0.326 | 0.313 | **0.313** |
+
+| Measurement | Original GBR | Direct HistGBR | Difference |
+|---|---:|---:|---:|
+| Fit time (median) | 10.640 s | 0.313 s | **−10.327 s** |
+| Total pipeline (median) | 10.642 s | 0.316 s | −10.326 s |
+| MAE (test) | 13.06 | 13.10 | +0.04 (0.3%) |
+| RMSE (test) | 18.17 | 18.17 | −0.01 (0.0%) |
+| R² (test) | 0.8087 | 0.8088 | +0.0001 |
+| Peak RAM | 186 MB | 184 MB | −2 MB |
+| Best iteration | 200 (fixed) | 200 (no ES) | — |
+
+**Median speedup: 34.00× | Fit-time reduction: 97.1%** (3 independent process-isolated runs).
+
+### 16.3 Inference compatibility (A4) — VERDICT: PASS
+
+`rul_histgb_direct_experiment.pkl` loads as `HistGradientBoostingRegressor`; `feature_names` match meta; input shape (100, 17) → prediction shape [100]; all predictions finite; experimental scaler matches production scaler (means equal); `n_iter_=200`, `early_stopping=False`. Production `rul_turbofan.pkl` and inference code untouched.
+
+### 16.4 Final validation status
+
+# **VALIDATED EXPERIMENTAL CANDIDATE**
+
+All four gates pass on the direct-swap configuration: **A** (≥30% fit reduction: 97.1%, PASS), **B** (quality: ΔRMSE −0.01, ΔMAE +0.04, ΔR² +0.0001 — all within 2% tolerance and **quality essentially identical to GBR**, PASS), **C** (reproducibility + leakage: PASS), **D** (compatibility: PASS). The direct-swap is the cleanest HistGBR variant: no HP search, no internal early-stopping split, no leakage caveat, **RMSE equal to GBR** and **R² marginally higher**.
+
+**This validation does not authorize production migration.** The production M-05 remains `GradientBoostingRegressor` (`rul_turbofan.pkl`, unchanged). The Project Manager must explicitly authorize any migration. Full standalone report: `DOF_RUL_FINAL_VALIDATION.md`.
