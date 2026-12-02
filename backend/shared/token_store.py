@@ -21,8 +21,9 @@ class RefreshTokenStore:
 
         try:
             self.redis_client = redis.from_url(self.redis_url, decode_responses=True)
+            self.redis_client.ping()  # from_url is lazy; verify Redis is reachable now
         except Exception:
-            self.redis_client = None
+            self.redis_client = None  # fall back to the in-memory store below
 
     def _ttl(self, expires_at: datetime) -> int:
         return max(1, int((expires_at - datetime.utcnow()).total_seconds()))

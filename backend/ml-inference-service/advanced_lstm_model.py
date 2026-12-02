@@ -15,6 +15,11 @@ Fixes applied (see backend/ml-inference-service/ML_DEVELOPMENT_REPORT.md §2):
   + save/load round-trip now persists the fitted scalers via a .meta.pkl sidecar.
 """
 
+# Lazy annotations: keeps class/function annotations (e.g. `-> Model`) unevaluated
+# when TensorFlow is not installed, so the service can still start and serve the
+# non-LSTM models. Runtime TF code paths are unchanged (Model is defined there).
+from __future__ import annotations
+
 import logging
 import os
 import pickle
@@ -23,6 +28,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+# sklearn is a hard dependency of this module (scalers are used at runtime even
+# when TensorFlow is absent); importing it inside the TF try-block left these
+# names undefined without TF and crashed inference paths with NameError.
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +57,6 @@ try:
         ReduceLROnPlateau,
         ModelCheckpoint,
     )
-    from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
     TENSORFLOW_AVAILABLE = True
 except ImportError:

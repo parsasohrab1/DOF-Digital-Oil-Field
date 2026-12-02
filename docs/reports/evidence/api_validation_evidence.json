@@ -1,0 +1,316 @@
+{
+ "evidence": [
+  {
+   "name": "auth /health",
+   "method": "GET",
+   "url": "http://127.0.0.1:8001/health",
+   "status": 200,
+   "ok": true,
+   "note": "{\"status\": \"healthy\", \"service\": \"auth-service\"}",
+   "body": {
+    "status": "healthy",
+    "service": "auth-service"
+   }
+  },
+  {
+   "name": "ml /health",
+   "method": "GET",
+   "url": "http://127.0.0.1:8003/health",
+   "status": 200,
+   "ok": true,
+   "note": "{\"status\": \"healthy\"}",
+   "body": {
+    "status": "healthy"
+   }
+  },
+  {
+   "name": "gateway /health",
+   "method": "GET",
+   "url": "http://127.0.0.1:8000/health",
+   "status": 200,
+   "ok": true,
+   "note": "{\"status\": \"healthy\"}",
+   "body": {
+    "status": "healthy"
+   }
+  },
+  {
+   "name": "gateway login (admin/adminpass123)",
+   "method": "POST",
+   "url": "http://127.0.0.1:8000/api/auth/token",
+   "status": 200,
+   "ok": true,
+   "note": "JWT access+refresh issued",
+   "body": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5\u2026",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5\u2026",
+    "token_type": "bearer\u2026"
+   }
+  },
+  {
+   "name": "gateway login rejects wrong password",
+   "method": "POST",
+   "url": "http://127.0.0.1:8000/api/auth/token",
+   "status": 401,
+   "ok": true,
+   "note": "auth enforced (401)"
+  },
+  {
+   "name": "users/me with valid token",
+   "method": "GET",
+   "url": "http://127.0.0.1:8000/api/auth/users/me",
+   "status": 200,
+   "ok": true,
+   "note": "{\"id\": 1, \"username\": \"admin\", \"email\": \"admin@example.com\", \"role\": \"system_admin\", \"disabled\": false, \"two_factor_enab",
+   "body": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@example.com",
+    "role": "system_admin",
+    "disabled": false,
+    "two_factor_enabled": false
+   }
+  },
+  {
+   "name": "users/me without token rejected",
+   "method": "GET",
+   "url": "http://127.0.0.1:8000/api/auth/users/me",
+   "status": 401,
+   "ok": true,
+   "note": "protected endpoint enforced"
+  },
+  {
+   "name": "ml /models (direct :8003)",
+   "method": "GET",
+   "url": "http://127.0.0.1:8003/models",
+   "status": 200,
+   "ok": true,
+   "note": "{\"models\": [{\"type\": \"anomaly_detection\", \"registry\": \"anomaly-detection\", \"loaded\": true, \"status\": \"ready\", \"info\": {\"model_name\": \"anomaly-detection\", \"version\": \"local\", \"stage\": \"Production\", \"me",
+   "body": {
+    "models": [
+     {
+      "type": "anomaly_detection",
+      "registry": "anomaly-detection",
+      "loaded": true,
+      "status": "ready",
+      "info": {
+       "model_name": "anomaly-detection",
+       "version": "local",
+       "stage": "Production",
+       "metrics": {
+        "precision": 1.0,
+        "recall": 0.47368421052631576,
+        "f1": 0.6428571428571429,
+        "pr_auc": 0.6355591298458702,
+        "false_alarm_rate": 0.0,
+        "threshold": 0.12491092105678843,
+        "params": {
+         "n_estimators": 200,
+         "contamination": 0.05
+        }
+       },
+       "params": {
+        "data_origin": "Pump Sensor (real industrial, Kaggle)",
+        "model_type": "isolation_forest"
+       },
+       "created_at": null
+      }
+     },
+     {
+      "type": "failure_prediction",
+      "registry": "failure-prediction",
+      "loaded": true,
+      "status": "ready",
+      "info": {
+       "model_name": "failure-prediction",
+       "version": "local",
+       "stage": "Production",
+       "metrics": {
+        "accuracy": 0.9544324772162386,
+        "macro_f1": 0.8838236159741101,
+        "weighted_f1": 0.9547093547005485,
+        "roc_auc_ovr_weighted": 0.9890842525869389,
+        "precision_macro": 0.8851484556236601,
+        "recall_macro": 0.8835780830146891,
+        "confusion_matrix": [
+         [
+          935,
+          9,
+          1,
+          14,
+          2
+         ],
+         [
+          6,
+          109,
+          0,
+          0,
+          0
+         ],
+         [
+          4,
+          0,
+          52,
+          3,
+          0
+         ],
+         [
+          13,
+          0,
+          1,
+          44,
+          0
+         ],
+         [
+          0,
+          2,
+          0,
+          0,
+          12
+         ]
+        ]
+       },
+       "params": {
+        "data_origin": "ESP vibration features (ESPset, 11 ESPs)",
+        "model_type": "xgboost"
+       },
+       "created_at": null
+      }
+     },
+     {
+      "type": "time_series_forecast",
+      "registry": "time-series-forecast",
+      "loaded": true,
+      "status": "ready",
+      "info": {
+       "model_name": "time-series-forecast",
+       "version": "local",
+       "stage": "Production",
+       "metrics": {
+        "mse": 0.007593809626996517,
+        "rmse": 0.0871424674987793,
+        "mae": 0.07065453380346298,
+        "mape": 3.031758777797222,
+        "r2": -1.3596322536468506,
+        "epochs_trained": 15
+       },
+       "params": {
+        "data_origin": "Pump Sensor sensor_00 (real industrial, 10-min resampled)",
+        "model_type": "stacked_lstm"
+       },
+       "created_at": null
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "ml /infer failure_prediction (direct :8003)",
+   "method": "POST",
+   "url": "http://127.0.0.1:8003/infer",
+   "status": 200,
+   "ok": true,
+   "note": "{\"sensor_id\": \"ESP-DEMO-001\", \"model_type\": \"failure_prediction\", \"prediction\": 0.0, \"probability\": 0.014420980587601662, \"anomaly_score\": null, \"failure_probab",
+   "body": {
+    "sensor_id": "ESP-DEMO-001",
+    "model_type": "failure_prediction",
+    "prediction": 0.0,
+    "probability": 0.014420980587601662,
+    "anomaly_score": null,
+    "failure_probability": 0.014420980587601662,
+    "model_version": null,
+    "deployment_variant": "default",
+    "timestamp": "2026-12-02T11:07:18.005292"
+   }
+  },
+  {
+   "name": "ml /infer via gateway (auth)",
+   "method": "POST",
+   "url": "http://127.0.0.1:8000/api/ml-inference/infer",
+   "status": 200,
+   "ok": true,
+   "note": "{\"sensor_id\": \"ESP-DEMO-001\", \"model_type\": \"failure_prediction\", \"prediction\": 0.0, \"probability\": 0.014420980587601662, \"anomaly_score\": null, \"failure_probab"
+  },
+  {
+   "name": "ml /infer anomaly_detection (real pump sensor row, schema-true)",
+   "method": "POST",
+   "url": "http://127.0.0.1:8003/infer",
+   "status": 200,
+   "ok": true,
+   "note": "{\"sensor_id\": \"PUMP-01\", \"model_type\": \"anomaly_detection\", \"prediction\": 0.0, \"probability\": 0.8751655709263535, \"anomaly_score\": 0.8751655709263535, \"failure_",
+   "body": {
+    "sensor_id": "PUMP-01",
+    "model_type": "anomaly_detection",
+    "prediction": 0.0,
+    "probability": 0.8751655709263535,
+    "anomaly_score": 0.8751655709263535,
+    "failure_probability": null,
+    "model_version": null,
+    "deployment_variant": "default",
+    "timestamp": "2026-12-02T11:07:19.431579"
+   }
+  },
+  {
+   "name": "ml /forecast LSTM on real pump series (60 pts -> 3 steps)",
+   "method": "POST",
+   "url": "http://127.0.0.1:8003/forecast",
+   "status": 200,
+   "ok": true,
+   "note": "n_pred=3 confidence=0.795222245156765",
+   "body": {
+    "sensor_id": "PUMP-01",
+    "predictions": [
+     2.397281457424476,
+     2.3921636146927834,
+     2.383791413345036
+    ],
+    "forecast_steps": 3,
+    "sequence_length": 60,
+    "confidence": 0.795222245156765,
+    "timestamp": "2026-12-02T11:07:19.693398",
+    "confidence_lower": null,
+    "confidence_upper": null,
+    "model_type": null
+   }
+  },
+  {
+   "name": "ml /infer unknown model_type -> 400",
+   "method": "POST",
+   "url": "http://127.0.0.1:8003/infer",
+   "status": 400,
+   "ok": true,
+   "note": "{\"detail\":\"Unknown model type: unknown_model\"}"
+  },
+  {
+   "name": "ml /infer non-numeric feature -> 422",
+   "method": "POST",
+   "url": "http://127.0.0.1:8003/infer",
+   "status": 422,
+   "ok": true,
+   "note": "{\"detail\":[{\"type\":\"float_parsing\",\"loc\":[\"body\",\"features\",\"median(8,13)\"],\"msg\":\"Input should be a valid number, unabl"
+  },
+  {
+   "name": "ml /lstm/models (with auth token)",
+   "method": "GET",
+   "url": "http://127.0.0.1:8003/lstm/models",
+   "status": 200,
+   "ok": true,
+   "note": "{\"models\":[],\"count\":0}"
+  }
+ ],
+ "provenance": {
+  "dataset": "ml/datasets/cleaned/esp_features_clean.csv",
+  "type": "laboratory ESP vibration features (11 devices)",
+  "row": 100,
+  "true_label_id": 0,
+  "features_sent": {
+   "median(8,13)": 0.001365,
+   "rms(98,102)": 0.2817761441286327,
+   "median(98,102)": 0.00191,
+   "peak1x": 0.00154,
+   "peak2x": 0.00126,
+   "a": -6.825000277923116e-05,
+   "b": -6.1209841908023
+  }
+ }
+}

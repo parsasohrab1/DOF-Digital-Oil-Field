@@ -21,6 +21,7 @@ class RateLimiter:
         self.memory_store: Dict[str, list] = {}
         try:
             self.redis_client = redis.from_url(self.redis_url, decode_responses=True)
+            self.redis_client.ping()  # from_url is lazy; verify Redis is reachable now
         except Exception:
             # Fallback to in-memory if Redis unavailable
             self.redis_client = None

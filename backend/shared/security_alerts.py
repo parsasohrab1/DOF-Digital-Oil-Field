@@ -18,6 +18,7 @@ class SecurityAlerts:
         self.threshold = threshold
         try:
             self.redis_client = redis.from_url(redis_url, decode_responses=True)
+            self.redis_client.ping()  # from_url is lazy; verify Redis is reachable now
         except Exception:
             self.redis_client = None
             self.memory_store: Dict[str, Tuple[int, datetime]] = {}

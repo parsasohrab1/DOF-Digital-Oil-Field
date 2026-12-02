@@ -37,6 +37,7 @@ class AdvancedRateLimiter:
         if REDIS_AVAILABLE and redis_url:
             try:
                 self.redis_client = redis.from_url(redis_url, decode_responses=True)
+                self.redis_client.ping()  # from_url is lazy; verify reachability now
                 logger.info("Rate limiter using Redis")
             except Exception as e:
                 logger.warning(f"Redis unavailable, using in-memory: {e}")
