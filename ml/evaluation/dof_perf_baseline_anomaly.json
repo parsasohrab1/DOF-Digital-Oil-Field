@@ -1,0 +1,19 @@
+{
+  "load": 1.4970369740000251,
+  "preprocess": 0.03106955700002345,
+  "fit_iforest": 1.0006359079999356,
+  "fit_ocsvm": 0.17723023600001397,
+  "eval": 0.4819312349999336,
+  "save": 0.046066891999998916,
+  "rows_normal_train": 139816,
+  "rows_test": 66096,
+  "features": 50,
+  "precision": 1.0,
+  "recall": 0.47368421052631576,
+  "f1": 0.6428571428571429,
+  "pr_auc": 0.6355591298458702,
+  "note": "fit split into iforest(production)+ocsvm(baseline O(n^2) on 8000 subsample)",
+  "total_s": 3.2386557080000102,
+  "peak_ram_mb": 645.7,
+  "ram_delta_mb": 355.6
+}

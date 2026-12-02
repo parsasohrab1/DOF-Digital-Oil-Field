@@ -52,6 +52,9 @@
 - `python -I dof_3w_isoforest_windowed.py` — 3W IsolationForest + windowed-stat features: **12× recall improvement** (0.9%→10.65%), P=0.991 @3.8% FAR.
 - `python -I dof_existing_hyperopt.py` — hyperparam optimization of 4 existing tree models (failure/bearing/RUL/Sorush): **bearing improved** (macroF1 0.9691→0.9709, acc 0.9630→0.9652); failure/RUL/Sorush not improved.
 - `python -I dof_federated_hyperopt.py` — Federated (FedAvg LR) C & rounds tuning: not improved (original config already grid-optimal, acc 0.8766).
+- `python -I dof_train_profile.py` — **Training Performance Audit baseline profiling** (7 models): baseline sequential total **146.03s**; bottlenecks forecast 73.3s (LSTM, already ES), RUL 36.7s (GBR), failure 27.3s (GBR+RF).
+- `python -I dof_train_earlystop.py` — **safe early-stopping** (XGB/LGBM only, val-selected, test untouched) for failure/bearing/sorush: failure 2.28×, bearing 1.63×, sorush 1.06× — **all quality preserved**; optimized pipeline total **130.00s (−11.0%)**.
+- `bash dof_train_parallel.sh` — parallel batch (concurrency=2): 132.65s (−9.3%) but per-job contention inflation → **marginal/not adopted** on 2-core hardware.
 - Git integrity: `git ls-remote origin` (authoritative remote HEAD), `git merge-base --is-ancestor`, `git cat-file -e` on all 22 model blobs.
 
 ## 6. Git commits & push

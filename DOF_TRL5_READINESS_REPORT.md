@@ -37,4 +37,4 @@
 4. Operational integration: not in scope of this session; no model is deployment-ready given the validation gaps.
 
 ## 5. Honest statement
-Training completed ≠ TRL-5. Offline metrics improving ≠ TRL-5. TRL-5 is **not claimed** for any model. The target remains TRL-5; the precise remaining requirement per model is listed in §3.
+Training completed ≠ TRL-5. Offline metrics improving ≠ TRL-5. TRL-5 is **not claimed** for any model. The target remains TRL-5; the precise remaining requirement per model is listed in §3. A **Training Performance Audit** (`DOF_TRAINING_PERFORMANCE_AUDIT.md`) reduced the training pipeline wall-clock 146.03 s → 130.00 s (−11.0%) via safe early-stopping on the XGB/LGBM tree models with all model quality preserved — this is a performance-engineering result and does **not** advance any model's TRL level (no new real-oilfield validation, no Overlap > 80% — the Overlap formula remains unspecified/blocked).

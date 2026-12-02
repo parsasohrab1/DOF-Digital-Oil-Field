@@ -1,0 +1,104 @@
+{
+  "failure": {
+    "model": "failure",
+    "fit_s": 11.835571147999985,
+    "best": "rf",
+    "best_acc": 0.9486329743164872,
+    "best_macro_f1": 0.8838592475290155,
+    "xgb_best_iter": null,
+    "lgb_best_iter": 69,
+    "all": {
+      "rf": {
+        "acc": 0.9486329743164872,
+        "macro_f1": 0.8838592475290155,
+        "best_iter": null
+      },
+      "gbr": {
+        "acc": 0.9536039768019884,
+        "macro_f1": 0.879102418189284,
+        "best_iter": null
+      },
+      "xgb": {
+        "acc": 0.9577464788732394,
+        "macro_f1": 0.8775389609358054,
+        "best_iter": null
+      },
+      "lgb": {
+        "acc": 0.9420049710024855,
+        "macro_f1": 0.8493442968827921,
+        "best_iter": 69
+      }
+    },
+    "train_core": 4342,
+    "val": 483,
+    "peak_ram_mb": 227.0
+  },
+  "bearing": {
+    "model": "bearing",
+    "fit_s": 1.1794284829999242,
+    "best": "xgb",
+    "best_acc": 0.9652173913043478,
+    "best_macro_f1": 0.9709374623798355,
+    "xgb_best_iter": null,
+    "lgb_best_iter": 63,
+    "all": {
+      "rf": {
+        "acc": 0.9608695652173913,
+        "macro_f1": 0.9672907129923467,
+        "best_iter": null
+      },
+      "xgb": {
+        "acc": 0.9652173913043478,
+        "macro_f1": 0.9709374623798355,
+        "best_iter": null
+      },
+      "lgb": {
+        "acc": 0.9608695652173913,
+        "macro_f1": 0.9673203803667345,
+        "best_iter": 63
+      }
+    },
+    "train_core": 1656,
+    "val": 184,
+    "peak_ram_mb": 231.0
+  },
+  "sorush": {
+    "model": "sorush",
+    "fit_s": 2.940539749999971,
+    "best": "xgb",
+    "best_rmse": 463.2685978766447,
+    "best_r2": 0.9829538911766533,
+    "best_mae": 193.63026963247694,
+    "xgb_best_iter": null,
+    "lgb_best_iter": 400,
+    "all": {
+      "rf": {
+        "rmse": 463.4278604287759,
+        "r2": 0.982942168934067,
+        "mae": 174.19774505021715,
+        "best_iter": null
+      },
+      "gbr": {
+        "rmse": 588.7556626806878,
+        "r2": 0.972468509427344,
+        "mae": 333.97108270159987,
+        "best_iter": null
+      },
+      "xgb": {
+        "rmse": 463.2685978766447,
+        "r2": 0.9829538911766533,
+        "mae": 193.63026963247694,
+        "best_iter": null
+      },
+      "lgb": {
+        "rmse": 475.0785749901475,
+        "r2": 0.9820737098787765,
+        "mae": 220.10648295615314,
+        "best_iter": 400
+      }
+    },
+    "train_core": 5216,
+    "val": 580,
+    "peak_ram_mb": 269.0
+  }
+}
