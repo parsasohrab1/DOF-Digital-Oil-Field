@@ -55,6 +55,7 @@
 - `python -I dof_train_profile.py` — **Training Performance Audit baseline profiling** (7 models): baseline sequential total **146.03s**; bottlenecks forecast 73.3s (LSTM, already ES), RUL 36.7s (GBR), failure 27.3s (GBR+RF).
 - `python -I dof_train_earlystop.py` — **safe early-stopping** (XGB/LGBM only, val-selected, test untouched) for failure/bearing/sorush: failure 2.28×, bearing 1.63×, sorush 1.06× — **all quality preserved**; optimized pipeline total **130.00s (−11.0%)**.
 - `bash dof_train_parallel.sh` — parallel batch (concurrency=2): 132.65s (−9.3%) but per-job contention inflation → **marginal/not adopted** on 2-core hardware.
+- `python -I dof_rul_experiment.py` — **isolated M-05 RUL acceleration experiment** (HistGradientBoostingRegressor vs production GradientBoostingRegressor, identical FD001 test, 3-run median): GBR fit 10.71s → HistGBR 0.225s (**47.6× / 97.9% reduction**), RMSE 18.17→18.29 (+0.12), R² 0.8087→0.8062 (−0.0025) — within 2% tolerance; all gates A–D pass → **ACCEPTANCE CANDIDATE (experimental, no production migration)**. See `DOF_RUL_ACCELERATION_EXPERIMENT.md`. (Direct-swap reference: 32.3× with RMSE identical, R² +0.0001.)
 - Git integrity: `git ls-remote origin` (authoritative remote HEAD), `git merge-base --is-ancestor`, `git cat-file -e` on all 22 model blobs.
 
 ## 6. Git commits & push

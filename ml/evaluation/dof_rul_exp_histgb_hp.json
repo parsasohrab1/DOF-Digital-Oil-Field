@@ -1,0 +1,72 @@
+{
+  "mode": "histgb_hp",
+  "algo": "HistGradientBoostingRegressor (val-selected, native ES)",
+  "selected_config": {
+    "max_iter": 200,
+    "max_leaf_nodes": 31,
+    "learning_rate": 0.1,
+    "max_depth": null
+  },
+  "grid_size": 8,
+  "grid": [
+    [
+      200,
+      0.05,
+      31
+    ],
+    [
+      200,
+      0.05,
+      63
+    ],
+    [
+      200,
+      0.1,
+      31
+    ],
+    [
+      200,
+      0.1,
+      63
+    ],
+    [
+      400,
+      0.05,
+      31
+    ],
+    [
+      400,
+      0.05,
+      63
+    ],
+    [
+      400,
+      0.1,
+      31
+    ],
+    [
+      400,
+      0.1,
+      63
+    ]
+  ],
+  "val_metrics": {
+    "rmse": 63.44611393464239,
+    "r2": 0.32967169255097895
+  },
+  "fit_median_s": 0.22520591400007106,
+  "fit_runs_s": [
+    0.252,
+    0.225,
+    0.225
+  ],
+  "peak_ram_mb": 190.0,
+  "test": {
+    "rmse": 18.292120917224064,
+    "mae": 13.311095102178994,
+    "r2": 0.806238011457063
+  },
+  "n_iter_": 57,
+  "artifact": "ml/models/rul_histgb_experiment.pkl",
+  "selection": "min val RMSE on external val split (engine-grouped, leakage-safe); test untouched"
+}

@@ -1,0 +1,26 @@
+{
+  "mode": "histgb_direct",
+  "algo": "HistGradientBoostingRegressor",
+  "config": {
+    "max_iter": 200,
+    "max_depth": 4,
+    "learning_rate": 0.1,
+    "early_stopping": false,
+    "random_state": 42
+  },
+  "fit_median_s": 0.33224880899979325,
+  "fit_runs_s": [
+    0.32,
+    0.332,
+    0.363
+  ],
+  "peak_ram_mb": 185.0,
+  "test": {
+    "rmse": 18.168465410167364,
+    "mae": 13.099964780465452,
+    "r2": 0.808848835279486
+  },
+  "n_iter_": 200,
+  "train_rows": 16138,
+  "n_features": 17
+}

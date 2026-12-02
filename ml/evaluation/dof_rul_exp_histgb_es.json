@@ -1,0 +1,27 @@
+{
+  "mode": "histgb_es",
+  "algo": "HistGradientBoostingRegressor (native ES)",
+  "config": {
+    "max_iter": 300,
+    "max_depth": 4,
+    "learning_rate": 0.1,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 10,
+    "random_state": 42
+  },
+  "fit_median_s": 0.3260013210001489,
+  "fit_runs_s": [
+    0.321,
+    0.369,
+    0.326
+  ],
+  "peak_ram_mb": 185.0,
+  "test": {
+    "rmse": 18.655254636112062,
+    "mae": 13.526507152493243,
+    "r2": 0.7984685551600534
+  },
+  "n_iter_": 175,
+  "es_note": "native early_stopping; internal val = 10% of train (random rows); test fully separate"
+}

@@ -1,0 +1,26 @@
+{
+  "mode": "gbr_baseline",
+  "algo": "GradientBoostingRegressor",
+  "config": {
+    "n_estimators": 200,
+    "max_depth": 4,
+    "learning_rate": 0.1,
+    "random_state": 42
+  },
+  "fit_median_s": 10.71409236099953,
+  "fit_runs_s": [
+    10.714,
+    10.729,
+    10.657
+  ],
+  "peak_ram_mb": 185.0,
+  "test": {
+    "rmse": 18.173744157292973,
+    "mae": 13.056961955304969,
+    "r2": 0.8087377433161482
+  },
+  "train_rows": 16138,
+  "train_engines": 80,
+  "n_features": 17,
+  "rul_clip": 125
+}

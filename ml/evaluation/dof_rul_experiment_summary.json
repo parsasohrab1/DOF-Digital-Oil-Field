@@ -1,0 +1,169 @@
+{
+  "baseline_gbr": {
+    "mode": "gbr_baseline",
+    "algo": "GradientBoostingRegressor",
+    "config": {
+      "n_estimators": 200,
+      "max_depth": 4,
+      "learning_rate": 0.1,
+      "random_state": 42
+    },
+    "fit_median_s": 10.71409236099953,
+    "fit_runs_s": [
+      10.714,
+      10.729,
+      10.657
+    ],
+    "peak_ram_mb": 185.0,
+    "test": {
+      "rmse": 18.173744157292973,
+      "mae": 13.056961955304969,
+      "r2": 0.8087377433161482
+    },
+    "train_rows": 16138,
+    "train_engines": 80,
+    "n_features": 17,
+    "rul_clip": 125
+  },
+  "experimental_histgb": {
+    "mode": "histgb_hp",
+    "algo": "HistGradientBoostingRegressor (val-selected, native ES)",
+    "selected_config": {
+      "max_iter": 200,
+      "max_leaf_nodes": 31,
+      "learning_rate": 0.1,
+      "max_depth": null
+    },
+    "grid_size": 8,
+    "grid": [
+      [
+        200,
+        0.05,
+        31
+      ],
+      [
+        200,
+        0.05,
+        63
+      ],
+      [
+        200,
+        0.1,
+        31
+      ],
+      [
+        200,
+        0.1,
+        63
+      ],
+      [
+        400,
+        0.05,
+        31
+      ],
+      [
+        400,
+        0.05,
+        63
+      ],
+      [
+        400,
+        0.1,
+        31
+      ],
+      [
+        400,
+        0.1,
+        63
+      ]
+    ],
+    "val_metrics": {
+      "rmse": 63.44611393464239,
+      "r2": 0.32967169255097895
+    },
+    "fit_median_s": 0.22520591400007106,
+    "fit_runs_s": [
+      0.252,
+      0.225,
+      0.225
+    ],
+    "peak_ram_mb": 190.0,
+    "test": {
+      "rmse": 18.292120917224064,
+      "mae": 13.311095102178994,
+      "r2": 0.806238011457063
+    },
+    "n_iter_": 57,
+    "artifact": "ml/models/rul_histgb_experiment.pkl",
+    "selection": "min val RMSE on external val split (engine-grouped, leakage-safe); test untouched"
+  },
+  "histgb_direct": {
+    "mode": "histgb_direct",
+    "algo": "HistGradientBoostingRegressor",
+    "config": {
+      "max_iter": 200,
+      "max_depth": 4,
+      "learning_rate": 0.1,
+      "early_stopping": false,
+      "random_state": 42
+    },
+    "fit_median_s": 0.33224880899979325,
+    "fit_runs_s": [
+      0.32,
+      0.332,
+      0.363
+    ],
+    "peak_ram_mb": 185.0,
+    "test": {
+      "rmse": 18.168465410167364,
+      "mae": 13.099964780465452,
+      "r2": 0.808848835279486
+    },
+    "n_iter_": 200,
+    "train_rows": 16138,
+    "n_features": 17
+  },
+  "histgb_es": {
+    "mode": "histgb_es",
+    "algo": "HistGradientBoostingRegressor (native ES)",
+    "config": {
+      "max_iter": 300,
+      "max_depth": 4,
+      "learning_rate": 0.1,
+      "early_stopping": true,
+      "validation_fraction": 0.1,
+      "n_iter_no_change": 10,
+      "random_state": 42
+    },
+    "fit_median_s": 0.3260013210001489,
+    "fit_runs_s": [
+      0.321,
+      0.369,
+      0.326
+    ],
+    "peak_ram_mb": 185.0,
+    "test": {
+      "rmse": 18.655254636112062,
+      "mae": 13.526507152493243,
+      "r2": 0.7984685551600534
+    },
+    "n_iter_": 175,
+    "es_note": "native early_stopping; internal val = 10% of train (random rows); test fully separate"
+  },
+  "comparison": {
+    "fit_baseline_s": 10.71409236099953,
+    "fit_experimental_s": 0.22520591400007106,
+    "speedup_x": 47.57,
+    "fit_reduction_pct": 97.9,
+    "d_rmse": 0.118,
+    "d_mae": 0.254,
+    "tol_rmse": 0.363
+  },
+  "gates": {
+    "A_performance_30pct": "PASS",
+    "B_quality": "PASS",
+    "C_reproducibility": "PASS (seed 42, identical data/split/features/target; 3-run median)",
+    "D_compatibility": "see load test"
+  },
+  "final_status": "ACCEPTANCE CANDIDATE"
+}
