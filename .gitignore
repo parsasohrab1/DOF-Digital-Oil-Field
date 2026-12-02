@@ -129,3 +129,5 @@ secrets/
 .Trashes
 ehthumbs.db
 Thumbs.db
+ml/datasets/external/3w_raw/observations/
+ml/experiments/m01_3w_refined/windows_cache/

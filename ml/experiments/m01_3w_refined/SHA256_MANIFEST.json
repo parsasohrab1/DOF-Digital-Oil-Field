@@ -1,0 +1,10 @@
+{
+ "DOF_M01_3W_PERSIAN_SUMMARY.md": "65a7bdde5d0262698fd4d4a611bd78b061ede96591ee1efdaa2e9e1a2aa02165",
+ "MISSION_STATUS.json": "792898bb306aa190f233d9ebe9d581c6513e25d926132a592fc162c3ee22be81",
+ "PRODUCTION_INTEGRITY.json": "2871fae7cd397dc127dba0081103147917252c490e82ad18f3f0d9b427cde686",
+ "PROTOCOL.md": "af04949fb01d568733faa47e4065ab1d8ae9ba40cd84bb443df0a4880b511945",
+ "dof_m01_3w_refined.py": "afa6148195fb9b08c566b691c97807cdfcf24e31a6daf93c70eb57934bee9eaf",
+ "restore_attempts_evidence.log": "ceb3ac4258301176a52c324ff4c039ed0802655da4f84c324037e2dcbaae3ef3",
+ "selftest_synthetic.py": "5fd2f414f1878c56f8c263d11f97260768475e46ae760091a444c82599603875",
+ "note": "experimental artifacts only; no candidate model was produced (run blocked); production ml/models/ untouched"
+}

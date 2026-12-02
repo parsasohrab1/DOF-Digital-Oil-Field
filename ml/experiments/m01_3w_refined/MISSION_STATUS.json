@@ -1,0 +1,38 @@
+{
+ "mission": "M-01 real oilfield validation & controlled improvement",
+ "date": "2026-12-02",
+ "execution_status": "PARTIALLY COMPLETED - BLOCKED at data acquisition",
+ "scientific_result": "INCONCLUSIVE (no run)",
+ "blocker": {
+  "type": "network",
+  "detail": "huggingface.co resolve endpoint HTTP 429 (Too Many Requests) for ~2h (11:22-13:10+ UTC) from this environment; persisted through exponential backoff, 18-min zero-request cooldown, UA change, hf-mirror.com, datasets-server export path; no Retry-After header; IP-level anonymous rate limit",
+  "evidence": "restore_attempts_evidence.log",
+  "manifest": "ml/datasets/external/3w_raw/observations_manifest.json (24 instances, sha256 pinned)"
+ },
+ "local_data_alternatives_checked_and_rejected": [
+  "ml/datasets/cleaned/dof3w_sample_clean.csv.gz (21/24 instances, 3/4 wells, class-8 instances contain 0 anomalous rows, class-9 instances absent)",
+  "recovery/DOF_recovery_backup.zip (no 3W content)",
+  "recovery_backup/ archives (CMapss/CWRU/pump-sensor only)",
+  "/home/z/my-project/work (no 3W)"
+ ],
+ "completed": [
+  "git safety audit (dof-exec@417d2ad = origin/parsa, FF safe; diverged clone a27bc97 preserved; main 2dbcf28 untouched)",
+  "preflight: prior 3W experiments + production M-01 identity/config verified from committed artifacts",
+  "pre-registered protocol (PROTOCOL.md) written before any training",
+  "reproducible experiment script (dof_m01_3w_refined.py, seed 42) + synthetic logic self-test (SELF-TEST OK)",
+  "restore script with byte-exact SHA-256 verification (dof_3w_restore_verify.py)",
+  "production integrity before/after hashes (all unchanged)",
+  "ML-related backend tests re-run: 18/18 PASS"
+ ],
+ "not_done": [
+  "dataset restore (network blocker)",
+  "candidate training",
+  "held-out evaluation",
+  "any metrics"
+ ],
+ "production_artifacts_changed": false,
+ "resume_commands": [
+  "python -I scripts/dof-realdata/dof_3w_restore_verify.py",
+  "python -I scripts/dof-realdata/dof_m01_3w_refined.py"
+ ]
+}
