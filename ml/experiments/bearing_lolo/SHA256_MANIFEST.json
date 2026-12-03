@@ -1,0 +1,16 @@
+{
+ "lolo_candidate_heldout_load3.pkl": "e9398bd66dad6d23465f4fec76b73a546a62d2f02c442660865c0a29c859a165",
+ "SHA256_MANIFEST.json": "e4fac9aab133237fadf91b3f3723b19fba5611d68bfab4e88f0eea41638577e4",
+ "dof_bearing_lolo.py": "722cc2ae44769ef78c2b2840f067462c9de9e97659d72b192554516a254d2350",
+ "lolo_metrics.json": "4cdd113020086a8e785240b1f7f51e0d8ad7f942f73503565724a4ccf8d67534",
+ "BEARING_LOLO_REPORT.md": "fd46625a9923a5cec474e78874cdcc2e7477d45f12741e303cb409f608641771",
+ "lolo_candidate_heldout_load2.pkl": "ae707cbb7c90119bed70ef2c561d2828b88699aab258e82a3bfbf304dbc2b358",
+ "lolo_scaler_heldout_load0.pkl": "f3201f3966cf165c7e27053ee2af957e9ef2fca64d32231b7f2fccfb3c8bcea5",
+ "lolo_scaler_heldout_load3.pkl": "06f90a640fceb35ee0b9efa1fcfdbd3d6069c7661e4ecd64d8ddba589e91b559",
+ "lolo_scaler_heldout_load2.pkl": "99b30d75a25e7716ccef0dcc384cef428f778629a8503af50f20bdee17d5c888",
+ "lolo_scaler_heldout_load1.pkl": "b6e4671256702b0b2784220fc87931aa560f3953928782eee965cfefcb1adb58",
+ "acquisition_manifest.json": "c51fd3f482aeb947cd6307d74d63a8f48412a57e7ec2f65aa7d00ada09b97d74",
+ "lolo_meta.pkl": "4f9e3fc802f215514621a5ae0c94881b88be40bbf6102dd624dfddeba768dadd",
+ "lolo_candidate_heldout_load1.pkl": "228a0c15d8ed9342a2441b35615714b221f9457c2465fec5f9881d561e694402",
+ "lolo_candidate_heldout_load0.pkl": "dd1cde4e521b82ea9e51a0df7c0159c40622fcf2e2ac46492055ac82fd02b9ba"
+}
