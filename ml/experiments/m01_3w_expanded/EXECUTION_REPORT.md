@@ -1,5 +1,7 @@
 # DOF Execution-First Model Improvement — Report
 
+> ⚠ **CORRECTION (2026-12-03):** The M-01 conclusions in this report are superseded by `METHODOLOGICAL_CORRECTION.md` in this directory. The expanded experiments are **methodologically inconclusive for independent well-level generalization** (training data from wells 1, 2 overlaps test wells 1, 2). The claim that "B′ dominates at every comparable FAR" is **retracted** — only single-point fixed-threshold evaluation was performed; no operating-point comparison was done. Original content preserved below unchanged.
+
 **Date:** 2026-12-03 · **Mission:** Acquire data, train existing models, demonstrate measurable improvement · **Mode:** execution (no audits)
 
 ## Execution summary table

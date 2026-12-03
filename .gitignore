@@ -135,3 +135,6 @@ ml/experiments/m01_3w_refined/windows_cache/
 # M-01 expanded-training experiment (execution mission)
 ml/datasets/external/3w_raw/observations_expanded/
 ml/experiments/m01_3w_expanded/windows_cache/
+
+# CWRU raw .mat (bearing experiment) — 241MB, regenerable from manifest
+ml/datasets/raw/cwru/48k_DE/*.mat

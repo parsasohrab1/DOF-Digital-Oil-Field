@@ -1,0 +1,10 @@
+{
+ "bearing_expanded_candidate_meta.pkl": "e0b4ff886562cd6f5f555c28afd2f68729738694d9c110979562bade95bfe3d3",
+ "BEARING_REPORT.md": "42ef35d555bc241728b44d779cc51c677c63d95d850c2e9bdd8060e328e3c950",
+ "SHA256_MANIFEST.json": "3175d18bea047c63b188a51e4acbd2370dbd1ef79ec6cfa6b1c5f860094541d0",
+ "bearing_expanded_candidate.pkl": "ddec772f0dff167ffd64f2fce7d0fe0739ce3a09fdd4bac51af4aaba56c6cc4f",
+ "dof_bearing_expanded.py": "707e8ff5d77b916657ee4c37d8a8bc0937a206f4aee8d7a4562ad667f3423cf5",
+ "acquisition_manifest.json": "c51fd3f482aeb947cd6307d74d63a8f48412a57e7ec2f65aa7d00ada09b97d74",
+ "bearing_expanded_metrics.json": "486a4a398d680d363e0dc10e6670518b473b69719e3f8fb59e1af70685c1c172",
+ "bearing_expanded_candidate_scaler.pkl": "413de7a4f2206f5af06401aa02dbf1b03b928b12e2ef2b3224991564a07c5500"
+}

@@ -1,0 +1,170 @@
+{
+ "task": "bearing_fault_classification",
+ "algorithm": "LightGBM (architecture preserved)",
+ "hyperparams": "n_estimators=300, max_depth=6, learning_rate=0.1, random_state=42 (identical to production)",
+ "feature_extraction": "replicated from existing pipeline: 48kHz DE_time, 2048-pt non-overlap, 9 time-domain stats (form=rms/signed-mean)",
+ "consistency_check": {
+  "production_model_prediction_agreement_my_vs_csv_load1": "98.9%",
+  "n_compared": 1846
+ },
+ "data_provenance": {
+  "source": "official CWRU Bearing Data Center, mirrored at github.com/s-whynot/CWRU-dataset",
+  "official_url": "https://engineering.case.edu/bearingdatacenter",
+  "mirror": "https://raw.githubusercontent.com/s-whynot/CWRU-dataset/main",
+  "license": "public (CWRU Bearing Data Center, free for research use)",
+  "n_recordings": 32,
+  "total_windows": 6557,
+  "bytes": 241045424
+ },
+ "conditions": "8 conditions x 4 loads = 32 recordings (Ball 0.007/014/021, IR 0.007/014/021, OR 0.014@6, Normal). OR 0.007/0.021 EXCLUDED (no 48k-DE loads 0/2/3 in mirror).",
+ "splits": {
+  "test": "load 3 (independent operating condition; never in train/val)",
+  "train": "loads 0/1/2, stratified 80% (n=3726)",
+  "val": "loads 0/1/2, stratified 20% (n=932)",
+  "test_n": 1899,
+  "test_label_dist": {
+   "Normal": 237,
+   "InnerRace": 712,
+   "OuterRace": 238,
+   "Ball": 712
+  },
+  "leakage_controls": [
+   "test = entire load 3 operating condition (no window/row from load 3 in train/val)",
+   "scaler fit on train only",
+   "no test tuning",
+   "production model frozen"
+  ]
+ },
+ "baseline_production": {
+  "name": "production_bearing_fault (trained on load 1 only)",
+  "accuracy": 0.641390205371248,
+  "macro_f1": 0.6646521285953986,
+  "weighted_f1": 0.6657902247191613,
+  "precision_macro": 0.7099630784347892,
+  "recall_macro": 0.6797664290435276,
+  "classwise": {
+   "Normal": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 237
+   },
+   "InnerRace": {
+    "precision": 0.9549071618037135,
+    "recall": 0.5056179775280899,
+    "f1": 0.6611570247933884,
+    "support": 712
+   },
+   "OuterRace": {
+    "precision": 0.23689320388349513,
+    "recall": 0.5126050420168067,
+    "f1": 0.3240371845949535,
+    "support": 238
+   },
+   "Ball": {
+    "precision": 0.6480519480519481,
+    "recall": 0.7008426966292135,
+    "f1": 0.6734143049932524,
+    "support": 712
+   }
+  },
+  "confusion_matrix": [
+   [
+    237,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    360,
+    197,
+    155
+   ],
+   [
+    0,
+    0,
+    122,
+    116
+   ],
+   [
+    0,
+    17,
+    196,
+    499
+   ]
+  ]
+ },
+ "candidate_expanded": {
+  "name": "candidate_expanded (trained on loads 0/1/2)",
+  "accuracy": 0.8130595050026329,
+  "macro_f1": 0.805551544164512,
+  "weighted_f1": 0.8192106092860776,
+  "precision_macro": 0.8029234349767266,
+  "recall_macro": 0.8131137286375225,
+  "classwise": {
+   "Normal": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 237
+   },
+   "InnerRace": {
+    "precision": 0.9623824451410659,
+    "recall": 0.8623595505617978,
+    "f1": 0.9096296296296297,
+    "support": 712
+   },
+   "OuterRace": {
+    "precision": 0.5,
+    "recall": 0.6260504201680672,
+    "f1": 0.5559701492537313,
+    "support": 238
+   },
+   "Ball": {
+    "precision": 0.7493112947658402,
+    "recall": 0.7640449438202247,
+    "f1": 0.7566063977746871,
+    "support": 712
+   }
+  },
+  "confusion_matrix": [
+   [
+    237,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    614,
+    5,
+    93
+   ],
+   [
+    0,
+    0,
+    149,
+    89
+   ],
+   [
+    0,
+    24,
+    144,
+    544
+   ]
+  ]
+ },
+ "candidate_val_macro_f1": 0.9133386515078518,
+ "delta_candidate_minus_production": {
+  "accuracy": 0.1716692996313849,
+  "macro_f1": 0.14089941556911345
+ },
+ "measurable_improvement": true,
+ "production_integrity": {
+  "bearing_fault.pkl_sha256_before_and_after": "92636c4484902cec770b1514eedab037b907a55501d2280f03afeb9bc4725d69",
+  "changed": false,
+  "promotion": "NOT promoted; PM decision required"
+ },
+ "runtime_s": 4.965347041999848
+}
