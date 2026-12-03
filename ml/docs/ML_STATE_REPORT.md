@@ -78,7 +78,7 @@ test):
 | Forecast | Keras stacked LSTM | MAPE=3.03% RMSE=0.0871 (Ridge baseline 0.0644, naive 0.0625) | `ml/models/time_series_forecast_v1_model.h5` |
 | RUL | GradientBoosting | RMSE=18.17 MAE=13.06 R²=0.809 | `ml/models/rul_turbofan.pkl` |
 | Bearing | LightGBM | acc=0.963 macroF1=0.969 AUC=0.997 | `ml/models/bearing_fault.pkl` |
-| Sorush QL | XGBoost | RMSE=461.6 R²=0.9831 MAPE=1.86% | `ml/models/sorush_ql.pkl` |
+| XGBoost (Sorush-field QL regression) | XGBoost | RMSE=461.6 R²=0.9831 MAPE=1.86% | `ml/models/sorush_ql.pkl` |
 | Federated | FedAvg + LogisticRegression | global_acc=0.876 (centralized baseline 0.853, 11 nodes) | (in-process, demo script) |
 
 Baselines were compared for every task (statistical / One-Class SVM for
