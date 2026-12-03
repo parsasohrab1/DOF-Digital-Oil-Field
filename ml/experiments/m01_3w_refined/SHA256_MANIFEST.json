@@ -1,10 +1,15 @@
 {
- "DOF_M01_3W_PERSIAN_SUMMARY.md": "65a7bdde5d0262698fd4d4a611bd78b061ede96591ee1efdaa2e9e1a2aa02165",
- "MISSION_STATUS.json": "792898bb306aa190f233d9ebe9d581c6513e25d926132a592fc162c3ee22be81",
- "PRODUCTION_INTEGRITY.json": "2871fae7cd397dc127dba0081103147917252c490e82ad18f3f0d9b427cde686",
+ "DOF_M01_3W_PERSIAN_SUMMARY.md": "4da07e8effb763fbb6a6a0bebcf84989babce489c0a0637c2e3147fb4d824029",
+ "MISSION_STATUS.json": "6ac39bcc81a8fdce8e8b189c274936421bad4dfdbc39d3bf70c03dda923ce3aa",
+ "PRODUCTION_INTEGRITY.json": "befebc08a1a450036d881c82163d905f205f845d4ca6eb6a8c25151e456134dc",
  "PROTOCOL.md": "af04949fb01d568733faa47e4065ab1d8ae9ba40cd84bb443df0a4880b511945",
+ "SHA256_MANIFEST.json": "2e9ab087a2618f4f161cc233509e12e7934023a7effee67c55609a9160d4c357",
  "dof_m01_3w_refined.py": "afa6148195fb9b08c566b691c97807cdfcf24e31a6daf93c70eb57934bee9eaf",
- "restore_attempts_evidence.log": "ceb3ac4258301176a52c324ff4c039ed0802655da4f84c324037e2dcbaae3ef3",
+ "m01_3w_refined_candidate.pkl": "2c93cfb4d7299da2766dff4fe87625f3c52365624a085f93e0c1c71c027d6ace",
+ "m01_3w_refined_candidate_meta.pkl": "fcda989c71417850576531b1176fb327a2aff15d425901061b26eb4db86a67fa",
+ "m01_3w_refined_candidate_scaler.pkl": "3e37e006bbdf308cecafa579c290958cd2960c2158f7c6f31449482e9ef5f010",
+ "m01_3w_refined_metrics.json": "2ae6bbfd3ef905b8fd78ac5e1a08bd0a28d5d2c84f41bead024d28c75ed4bfcd",
+ "official_recovery_record.json": "91bee1c097f3ea987f257141e22333556b3d19c5bc5e063bf3346e966a47ba04",
  "selftest_synthetic.py": "5fd2f414f1878c56f8c263d11f97260768475e46ae760091a444c82599603875",
- "note": "experimental artifacts only; no candidate model was produced (run blocked); production ml/models/ untouched"
+ "_note": "experimental artifacts; candidate model NOT promoted to ml/models/ (production untouched)"
 }

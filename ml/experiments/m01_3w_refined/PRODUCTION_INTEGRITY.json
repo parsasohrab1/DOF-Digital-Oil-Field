@@ -1,5 +1,4 @@
 {
- "mission": "M-01 3W refined",
  "before_experiment_sha256": {
   "ml/models/anomaly_detection_v1.pkl": "a02b8ba3e0aab9d7d365a3d0861ec68758b2a8d6c000f1ce8a9df849d669c86d",
   "ml/models/anomaly_detection_v1_meta.pkl": "d564b3bf268e933a3b2c4ffcf6955eaa27cd9426b8a84da5d47ccf3f205f52ff",
@@ -21,5 +20,5 @@
   "ml/models/dof3w_isoforest_windowed_scaler.pkl": "9139e93b08cd7f08df5fac027527cb5d24a23b5a3f3596fee1fb492b1942032f"
  },
  "all_production_and_experiment_artifacts_unchanged": true,
- "note": "production M-01 = ml/models/anomaly_detection_v1.pkl; experimental candidates were never created (run blocked before training)"
+ "note": "production M-01 = ml/models/anomaly_detection_v1.pkl; experimental candidate written ONLY to ml/experiments/m01_3w_refined/ (not promoted)"
 }

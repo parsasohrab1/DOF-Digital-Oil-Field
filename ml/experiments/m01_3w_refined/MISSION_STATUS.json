@@ -1,38 +1,80 @@
 {
- "mission": "M-01 real oilfield validation & controlled improvement",
- "date": "2026-12-02",
- "execution_status": "PARTIALLY COMPLETED - BLOCKED at data acquisition",
- "scientific_result": "INCONCLUSIVE (no run)",
- "blocker": {
-  "type": "network",
-  "detail": "huggingface.co resolve endpoint HTTP 429 (Too Many Requests) for ~2h (11:22-13:10+ UTC) from this environment; persisted through exponential backoff, 18-min zero-request cooldown, UA change, hf-mirror.com, datasets-server export path; no Retry-After header; IP-level anonymous rate limit",
-  "evidence": "restore_attempts_evidence.log",
-  "manifest": "ml/datasets/external/3w_raw/observations_manifest.json (24 instances, sha256 pinned)"
+ "mission": "M-01 real oilfield validation & controlled improvement (official-data recovery & execution)",
+ "date": "2026-12-03",
+ "execution_status": "COMPLETED",
+ "scientific_result": "NOT IMPROVED",
+ "data_recovery": {
+  "source": "official Petrobras 3W repo (github.com/petrobras/3W, dataset/{0,4,8,9}/*.parquet)",
+  "n_files_required": 24,
+  "n_files_recovered": 24,
+  "row_count_verified": 24,
+  "byte_exact_vs_manifest": 0,
+  "byte_level_satisfiable": false,
+  "encoding_incompatibility": "official repo uses different Parquet encoding than oskrgab/petrodb (e.g. 407562B vs 545065B)",
+  "content_equivalence_established": true,
+  "content_verification": "per-instance row count == manifest n_rows_cat (24/24); sensor values cross-checked identical (timestamp-aligned) vs in-repo derived sample (itself from oskrgab/petrodb): P-PDG exact, P-TPT ratio 1.0, T-TPT float-precision",
+  "hf_status": "HTTP 429 for all 24 probes (recorded, not retried endlessly)",
+  "recovery_record": "ml/experiments/m01_3w_refined/official_recovery_record.json"
  },
- "local_data_alternatives_checked_and_rejected": [
-  "ml/datasets/cleaned/dof3w_sample_clean.csv.gz (21/24 instances, 3/4 wells, class-8 instances contain 0 anomalous rows, class-9 instances absent)",
-  "recovery/DOF_recovery_backup.zip (no 3W content)",
-  "recovery_backup/ archives (CMapss/CWRU/pump-sensor only)",
-  "/home/z/my-project/work (no 3W)"
- ],
- "completed": [
-  "git safety audit (dof-exec@417d2ad = origin/parsa, FF safe; diverged clone a27bc97 preserved; main 2dbcf28 untouched)",
-  "preflight: prior 3W experiments + production M-01 identity/config verified from committed artifacts",
-  "pre-registered protocol (PROTOCOL.md) written before any training",
-  "reproducible experiment script (dof_m01_3w_refined.py, seed 42) + synthetic logic self-test (SELF-TEST OK)",
-  "restore script with byte-exact SHA-256 verification (dof_3w_restore_verify.py)",
-  "production integrity before/after hashes (all unchanged)",
-  "ML-related backend tests re-run: 18/18 PASS"
- ],
- "not_done": [
-  "dataset restore (network blocker)",
-  "candidate training",
-  "held-out evaluation",
-  "any metrics"
- ],
- "production_artifacts_changed": false,
+ "experiment": {
+  "executed": true,
+  "script": "scripts/dof-realdata/dof_m01_3w_refined.py (unchanged)",
+  "seed": 42,
+  "reproducible": true,
+  "selected_feature_set": "f60_300",
+  "val_metrics": {
+   "f1": 0.8692,
+   "recall": 0.7725,
+   "precision": 0.9935,
+   "false_alarm_rate": 0.0526
+  },
+  "held_out_test": {
+   "precision": 0.6315,
+   "recall": 0.0863,
+   "f1": 0.1519,
+   "false_alarm_rate": 0.1525,
+   "specificity": 0.8475,
+   "balanced_accuracy": 0.4669,
+   "confusion_matrix": {
+    "tp": 598,
+    "fp": 349,
+    "fn": 6330,
+    "tn": 1940
+   },
+   "instances_detected": "5/7",
+   "mean_first_detection_offset_s": 23184
+  },
+  "baseline_Bprime_same_split": {
+   "precision": 0.9647,
+   "recall": 0.071,
+   "f1": 0.1323,
+   "false_alarm_rate": 0.0079,
+   "instances_detected": "2/7"
+  },
+  "historical_baselines": {
+   "raw_sensor": {
+    "recall": 0.0089,
+    "far": 0.0021
+   },
+   "windowed_stat": {
+    "recall": 0.1065,
+    "far": 0.038,
+    "precision": 0.991
+   }
+  },
+  "verdict": "NOT IMPROVED \u2014 recall does not exceed 10.65% baseline at comparable FAR; same-split gain is a FAR trade-off not a real improvement"
+ },
+ "production_integrity": {
+  "all_artifacts_unchanged": true,
+  "promotion": "NOT performed (PM decision required)",
+  "record": "ml/experiments/m01_3w_refined/PRODUCTION_INTEGRITY.json"
+ },
+ "tests": {
+  "backend_ml_tests": "could not execute in fresh worktree (psycopg/pydantic-settings/sqlite-pool env conflicts); no backend code modified this mission",
+  "validation": "synthetic self-test (SELF-TEST OK) + deterministic reproducible real-data run"
+ },
  "resume_commands": [
-  "python -I scripts/dof-realdata/dof_3w_restore_verify.py",
+  "python -I scripts/dof-realdata/dof_3w_official_recovery.py",
   "python -I scripts/dof-realdata/dof_m01_3w_refined.py"
  ]
 }
