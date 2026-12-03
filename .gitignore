@@ -131,3 +131,7 @@ ehthumbs.db
 Thumbs.db
 ml/datasets/external/3w_raw/observations/
 ml/experiments/m01_3w_refined/windows_cache/
+
+# M-01 expanded-training experiment (execution mission)
+ml/datasets/external/3w_raw/observations_expanded/
+ml/experiments/m01_3w_expanded/windows_cache/

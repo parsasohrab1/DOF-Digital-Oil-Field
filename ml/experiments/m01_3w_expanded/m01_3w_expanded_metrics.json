@@ -1,0 +1,369 @@
+{
+ "task": "anomaly_detection",
+ "dataset": "petrobras_3w_subset_expanded_train",
+ "mission": "M-01 execution-first model improvement (expanded normal training pool)",
+ "algorithm": "IsolationForest(n_estimators=200, contamination='auto', random_state=42) \u2014 M-01 family PRESERVED",
+ "experimental_variant": "v1_expanded_train",
+ "experimental_variable": "training normal pool 8 -> 48; val-normal pool 2 -> 2 for threshold calibration; test UNTOUCHED",
+ "selected_feature_set": "f60_300",
+ "splits": {
+  "train_normal_instances": [
+   "WELL-00001_20170201010207",
+   "WELL-00001_20170201060114",
+   "WELL-00001_20170201110124",
+   "WELL-00001_20170201160311",
+   "WELL-00001_20170201210228",
+   "WELL-00001_20170202020343",
+   "WELL-00002_20131211220015",
+   "WELL-00002_20131212000148",
+   "WELL-00001_20170202070239",
+   "WELL-00001_20170218000146",
+   "WELL-00001_20170218050218",
+   "WELL-00001_20170218100218",
+   "WELL-00001_20170218150135",
+   "WELL-00001_20170219010042",
+   "WELL-00001_20170219060031",
+   "WELL-00001_20170219110021",
+   "WELL-00001_20170219160053",
+   "WELL-00001_20170219210332",
+   "WELL-00001_20170421090251",
+   "WELL-00001_20170422030000",
+   "WELL-00001_20170424170042",
+   "WELL-00001_20170424220156",
+   "WELL-00001_20170425030207",
+   "WELL-00001_20170425080343",
+   "WELL-00001_20170425130042",
+   "WELL-00001_20170520180000",
+   "WELL-00001_20170520230000",
+   "WELL-00001_20170521040000",
+   "WELL-00001_20170521090000",
+   "WELL-00001_20170521140000",
+   "WELL-00001_20170521190000",
+   "WELL-00001_20170522000000",
+   "WELL-00001_20170522050000",
+   "WELL-00002_20131214170036",
+   "WELL-00002_20131214190030",
+   "WELL-00002_20170209110022",
+   "WELL-00002_20170209160152",
+   "WELL-00002_20170209210033",
+   "WELL-00002_20170210020033",
+   "WELL-00002_20170210070407",
+   "WELL-00002_20170210120152",
+   "WELL-00002_20170210170033",
+   "WELL-00002_20170210220203",
+   "WELL-00002_20170211030225",
+   "WELL-00002_20170211080129",
+   "WELL-00002_20170211130152",
+   "WELL-00002_20170211180129",
+   "WELL-00002_20170211230141"
+  ],
+  "train_normal_count": 48,
+  "train_normal_orig_count": 8,
+  "train_normal_expanded_added": [
+   "WELL-00001_20170202070239",
+   "WELL-00001_20170218000146",
+   "WELL-00001_20170218050218",
+   "WELL-00001_20170218100218",
+   "WELL-00001_20170218150135",
+   "WELL-00001_20170219010042",
+   "WELL-00001_20170219060031",
+   "WELL-00001_20170219110021",
+   "WELL-00001_20170219160053",
+   "WELL-00001_20170219210332",
+   "WELL-00001_20170421090251",
+   "WELL-00001_20170422030000",
+   "WELL-00001_20170424170042",
+   "WELL-00001_20170424220156",
+   "WELL-00001_20170425030207",
+   "WELL-00001_20170425080343",
+   "WELL-00001_20170425130042",
+   "WELL-00001_20170520180000",
+   "WELL-00001_20170520230000",
+   "WELL-00001_20170521040000",
+   "WELL-00001_20170521090000",
+   "WELL-00001_20170521140000",
+   "WELL-00001_20170521190000",
+   "WELL-00001_20170522000000",
+   "WELL-00001_20170522050000",
+   "WELL-00002_20131214170036",
+   "WELL-00002_20131214190030",
+   "WELL-00002_20170209110022",
+   "WELL-00002_20170209160152",
+   "WELL-00002_20170209210033",
+   "WELL-00002_20170210020033",
+   "WELL-00002_20170210070407",
+   "WELL-00002_20170210120152",
+   "WELL-00002_20170210170033",
+   "WELL-00002_20170210220203",
+   "WELL-00002_20170211030225",
+   "WELL-00002_20170211080129",
+   "WELL-00002_20170211130152",
+   "WELL-00002_20170211180129",
+   "WELL-00002_20170211230141"
+  ],
+  "val_normal_instances": [
+   "WELL-00002_20131212020000",
+   "WELL-00002_20131212040000"
+  ],
+  "val_normal_orig": [
+   "WELL-00002_20131212020000",
+   "WELL-00002_20131212040000"
+  ],
+  "val_normal_extra": [],
+  "val_anomaly_instances": [
+   "WELL-00001_20170316110203",
+   "WELL-00019_20120601165020",
+   "WELL-00010_20180517000402"
+  ],
+  "test_normal_instances": [
+   "WELL-00002_20131212060005",
+   "WELL-00002_20131214150127"
+  ],
+  "test_anomaly_instances": [
+   "WELL-00001_20170316130000",
+   "WELL-00001_20170316150005",
+   "WELL-00001_20170316170000",
+   "WELL-00001_20170316190000",
+   "WELL-00001_20170316210000",
+   "WELL-00019_20141117190526",
+   "WELL-00019_20150614025713",
+   "WELL-00010_20180715083053",
+   "WELL-00010_20180717234051"
+  ],
+  "n_windows": {
+   "train": 13449,
+   "val_normal": 228,
+   "val_anomaly": 2391,
+   "test": 9217
+  }
+ },
+ "leakage_controls": [
+  "instance-level split",
+  "no window crosses splits",
+  "scaler+IF fit on expanded normal train only",
+  "threshold = 5% quantile of val-normal scores (rule unchanged)",
+  "selection on val only",
+  "test evaluated once after selection",
+  "trailing context within same instance",
+  "expanded train instances verified disjoint from val/test"
+ ],
+ "candidates_val": [
+  {
+   "mode": "f60",
+   "val_f1": 0.7448419952990337,
+   "val_precision": 0.9916550764951322,
+   "val_recall": 0.5964031785863655,
+   "val_far": 0.05263157894736842,
+   "feature_dim": 126
+  },
+  {
+   "mode": "f60_300",
+   "val_f1": 0.910944935418083,
+   "val_precision": 0.9940652818991098,
+   "val_recall": 0.8406524466750314,
+   "val_far": 0.05263157894736842,
+   "feature_dim": 180
+  },
+  {
+   "mode": "f60_300_est",
+   "val_f1": 0.910944935418083,
+   "val_precision": 0.9940652818991098,
+   "val_recall": 0.8406524466750314,
+   "val_far": 0.05263157894736842,
+   "feature_dim": 180
+  }
+ ],
+ "selection_rule": "max val F1 (ties: higher val recall, then simpler feature set)",
+ "baseline_Bprime_same_split": {
+  "precision": 0.9647058823529412,
+  "recall": 0.0710161662817552,
+  "f1": 0.13229362731917182,
+  "false_alarm_rate": 0.007863695937090432,
+  "specificity": 0.9921363040629095,
+  "balanced_accuracy": 0.5315762351723323,
+  "confusion_matrix": {
+   "tn": 2271,
+   "fp": 18,
+   "fn": 6436,
+   "tp": 492
+  },
+  "n_windows": 9217,
+  "n_anom_windows": 6928,
+  "instances_detected": 2,
+  "instances_total": 7,
+  "per_well": {
+   "1": {
+    "n_anom_windows": 570,
+    "detected": 0,
+    "detection_rate": 0.0
+   },
+   "19": {
+    "n_anom_windows": 6358,
+    "detected": 492,
+    "detection_rate": 0.07738282478766907
+   }
+  },
+  "per_class": {
+   "4": {
+    "n_anom_windows": 570,
+    "detected": 0
+   },
+   "8": {
+    "n_anom_windows": 6358,
+    "detected": 492
+   }
+  },
+  "instance_detail": {
+   "WELL-00001_20170316130000": {
+    "detected": false
+   },
+   "WELL-00001_20170316150005": {
+    "detected": false
+   },
+   "WELL-00001_20170316170000": {
+    "detected": false
+   },
+   "WELL-00001_20170316190000": {
+    "detected": false
+   },
+   "WELL-00001_20170316210000": {
+    "detected": false
+   },
+   "WELL-00019_20141117190526": {
+    "detected": true,
+    "first_detection_offset_s": 40980,
+    "delay_from_instance_start_s": 40980
+   },
+   "WELL-00019_20150614025713": {
+    "detected": true,
+    "first_detection_offset_s": 63000,
+    "delay_from_instance_start_s": 63000
+   }
+  },
+  "mean_first_detection_offset_s": 51990.0
+ },
+ "candidate_test_expanded": {
+  "precision": 0.22283865002311604,
+  "recall": 0.06957274826789839,
+  "f1": 0.1060389396106039,
+  "false_alarm_rate": 0.7343818261249454,
+  "specificity": 0.2656181738750546,
+  "balanced_accuracy": 0.1675954610714765,
+  "confusion_matrix": {
+   "tn": 608,
+   "fp": 1681,
+   "fn": 6446,
+   "tp": 482
+  },
+  "n_windows": 9217,
+  "n_anom_windows": 6928,
+  "instances_detected": 5,
+  "instances_total": 7,
+  "per_well": {
+   "1": {
+    "n_anom_windows": 570,
+    "detected": 26,
+    "detection_rate": 0.0456140350877193
+   },
+   "19": {
+    "n_anom_windows": 6358,
+    "detected": 456,
+    "detection_rate": 0.07172066687637622
+   }
+  },
+  "per_class": {
+   "4": {
+    "n_anom_windows": 570,
+    "detected": 26
+   },
+   "8": {
+    "n_anom_windows": 6358,
+    "detected": 456
+   }
+  },
+  "instance_detail": {
+   "WELL-00001_20170316130000": {
+    "detected": false
+   },
+   "WELL-00001_20170316150005": {
+    "detected": true,
+    "first_detection_offset_s": 5160,
+    "delay_from_instance_start_s": 5160
+   },
+   "WELL-00001_20170316170000": {
+    "detected": true,
+    "first_detection_offset_s": 4320,
+    "delay_from_instance_start_s": 4320
+   },
+   "WELL-00001_20170316190000": {
+    "detected": true,
+    "first_detection_offset_s": 2040,
+    "delay_from_instance_start_s": 2040
+   },
+   "WELL-00001_20170316210000": {
+    "detected": false
+   },
+   "WELL-00019_20141117190526": {
+    "detected": true,
+    "first_detection_offset_s": 40920,
+    "delay_from_instance_start_s": 40920
+   },
+   "WELL-00019_20150614025713": {
+    "detected": true,
+    "first_detection_offset_s": 62940,
+    "delay_from_instance_start_s": 62940
+   }
+  },
+  "mean_first_detection_offset_s": 23076.0
+ },
+ "comparison_original_experiment_same_test": {
+  "original_candidate_f60_300": {
+   "precision": 0.6314677930306231,
+   "recall": 0.08631639722863742,
+   "f1": 0.15187301587301588,
+   "false_alarm_rate": 0.15246832678025338,
+   "instances_detected": 5,
+   "instances_total": 7
+  },
+  "original_Bprime": {
+   "precision": 0.9647058823529412,
+   "recall": 0.0710161662817552,
+   "f1": 0.13229362731917182,
+   "false_alarm_rate": 0.007863695937090432,
+   "instances_detected": 2,
+   "instances_total": 7
+  }
+ },
+ "reproducibility": {
+  "re_run_identical": true,
+  "seed": 42
+ },
+ "runtime_s": {
+  "selection_s": 1.0711664829996153,
+  "test_eval_s": 0.19591509500060056,
+  "total_s": 22.383811686999252
+ },
+ "data_provenance": {
+  "manifest": "ml/datasets/external/3w_raw/observations_manifest.json (24 instances)",
+  "expanded_source": "official Petrobras 3W repo (raw.githubusercontent.com/petrobras/3W/main/dataset/0)",
+  "expanded_record": "ml/datasets/external/3w_raw/expanded_acquisition_record.json",
+  "license": "CC BY 4.0",
+  "n_manifest_instances": 24,
+  "n_expanded_normal": 40,
+  "wells_train": [
+   1,
+   2
+  ],
+  "wells_test": [
+   1,
+   2,
+   10,
+   19
+  ]
+ },
+ "production_protection": {
+  "production_artifact": "ml/models/anomaly_detection_v1.pkl",
+  "changed": false,
+  "promotion": "NOT promoted; PM decision required"
+ }
+}
