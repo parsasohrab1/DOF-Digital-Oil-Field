@@ -11,10 +11,20 @@
   "byte_exact_vs_manifest": 0,
   "byte_level_satisfiable": false,
   "encoding_incompatibility": "official repo uses different Parquet encoding than oskrgab/petrodb (e.g. 407562B vs 545065B)",
-  "content_equivalence_established": true,
-  "content_verification": "per-instance row count == manifest n_rows_cat (24/24); sensor values cross-checked identical (timestamp-aligned) vs in-repo derived sample (itself from oskrgab/petrodb): P-PDG exact, P-TPT ratio 1.0, T-TPT float-precision",
+  "content_equivalence_established": "partial \u2014 21/24 sensor-verified (exact, max-abs-diff 0.0); 3/24 row-count-only",
+  "content_verification": "per-instance row count == manifest n_rows_cat (24/24); sensor values cross-checked (timestamp-aligned, 2000 rows/instance) vs in-repo derived sample for the 21 instances present in it: P-PDG, P-TPT, T-TPT all max-abs-diff 0.0 (exact). The 3 well-10 class-9 instances are not in the derived sample \u2014 verified by row count only.",
   "hf_status": "HTTP 429 for all 24 probes (recorded, not retried endlessly)",
-  "recovery_record": "ml/experiments/m01_3w_refined/official_recovery_record.json"
+  "recovery_record": "ml/experiments/m01_3w_refined/official_recovery_record.json",
+  "sensor_value_crosscheck_verified": 21,
+  "sensor_value_crosscheck_total_crosscheckable": 21,
+  "row_count_only_no_sensor_crosscheck": 3,
+  "row_count_only_instances": [
+   "WELL-00010_20180517000402",
+   "WELL-00010_20180715083053",
+   "WELL-00010_20180717234051"
+  ],
+  "sensor_crosscheck_audit": "ml/experiments/m01_3w_refined/audit_sensor_crosscheck.json",
+  "recovery_record_note": "official_recovery_record.json content_cross_check field is empty for all 24 due to a column-name condition bug in the batch recovery script; the audit re-ran the comparison correctly on the already-recovered files (read-only, no re-download/training)."
  },
  "experiment": {
   "executed": true,

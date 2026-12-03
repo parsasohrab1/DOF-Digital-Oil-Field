@@ -534,5 +534,17 @@
    "content_cross_check": {},
    "written_path": "/home/z/my-project/dof-exec/ml/datasets/external/3w_raw/observations/WELL-00010_20180717234051.parquet"
   }
- ]
+ ],
+ "correction_note": "The content_cross_check field is empty for all 24 instances in this record because the batch recovery script (dof_3w_official_recovery.py) tested `c in merged.columns` but post-merge columns are suffixed `c_off`/`c_samp`, so the comparison block was silently skipped. The sensor cross-check was re-run correctly in a read-only audit on the already-recovered files (no re-download, training, or held-out test use): 21/24 instances (those present in the derived sample) verified sensor-identical (P-PDG, P-TPT, T-TPT all max-abs-diff 0.0, 2000 timestamp-aligned rows each); 3/24 (well-10 class-9) are not in the derived sample and verified by row count only. Per-file records below are preserved as historical (unchanged). See audit_sensor_crosscheck.json for the authoritative per-instance cross-check evidence.",
+ "content_cross_check_audit": "ml/experiments/m01_3w_refined/audit_sensor_crosscheck.json",
+ "sensor_value_crosscheck_verified": 21,
+ "row_count_only_no_sensor_crosscheck": 3,
+ "summary_precise": {
+  "recovered_official": 24,
+  "row_count_match": 24,
+  "byte_exact_match_vs_manifest": 0,
+  "sensor_value_crosscheck_verified": 21,
+  "row_count_only_no_sensor_crosscheck": 3,
+  "content_equivalence": "partial \u2014 21/24 sensor-verified exact; 3/24 row-count-only"
+ }
 }

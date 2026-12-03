@@ -1,0 +1,294 @@
+{
+ "audit": "sensor-value cross-check verification (read-only)",
+ "method": "timestamp-aligned comparison of existing recovered parquets vs existing derived sample",
+ "tolerance_max_abs_diff": 0.001,
+ "total_manifest_instances": 24,
+ "instances_in_derived_sample": 21,
+ "instances_not_in_sample_no_crosscheck": 3,
+ "instances_sensor_equivalence_verified": 21,
+ "instances_equivalence_failed": 0,
+ "cross_check_cols": [
+  "P-PDG",
+  "P-TPT",
+  "T-TPT"
+ ],
+ "per_instance": [
+  {
+   "instance_id": "WELL-00001_20170201010207",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170201060114",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170201110124",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170201160311",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170201210228",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170202020343",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00002_20131211220015",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00002_20131212000148",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00002_20131212020000",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00002_20131212040000",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00002_20131212060005",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00002_20131214150127",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170316110203",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170316130000",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170316150005",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170316170000",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170316190000",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00001_20170316210000",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00019_20120601165020",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00019_20141117190526",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00019_20150614025713",
+   "in_sample": true,
+   "recovered_file_exists": true,
+   "aligned_rows": 2000,
+   "per_sensor_max_abs_diff": {
+    "P-PDG": 0.0,
+    "P-TPT": 0.0,
+    "T-TPT": 0.0
+   },
+   "equivalent": true
+  },
+  {
+   "instance_id": "WELL-00010_20180517000402",
+   "in_sample": false,
+   "recovered_file_exists": true,
+   "aligned_rows": 0,
+   "per_sensor_max_abs_diff": {},
+   "equivalent": "N/A (not in derived sample)"
+  },
+  {
+   "instance_id": "WELL-00010_20180715083053",
+   "in_sample": false,
+   "recovered_file_exists": true,
+   "aligned_rows": 0,
+   "per_sensor_max_abs_diff": {},
+   "equivalent": "N/A (not in derived sample)"
+  },
+  {
+   "instance_id": "WELL-00010_20180717234051",
+   "in_sample": false,
+   "recovered_file_exists": true,
+   "aligned_rows": 0,
+   "per_sensor_max_abs_diff": {},
+   "equivalent": "N/A (not in derived sample)"
+  }
+ ],
+ "note": "The committed official_recovery_record.json left content_cross_check empty for all 24 due to a column-name condition bug in the batch recovery script (checked 'c in merged.columns' but post-merge columns are suffixed 'c_off'/'c_samp'). This audit re-runs the comparison correctly on the already-recovered files. No new download, training, or held-out test use."
+}
