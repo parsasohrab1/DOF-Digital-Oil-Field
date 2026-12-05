@@ -1,0 +1,8 @@
+3W Dataset
+Source: https://github.com/petrobras/3W
+Version: 2.0.0
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Publisher: Petrobras
+This directory holds a stratified sample (six instances per event class),
+preferring real WELL-* files over simulated and hand-drawn instances.

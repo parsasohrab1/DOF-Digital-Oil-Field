@@ -4,6 +4,7 @@ MLflow integration for model management
 
 import glob
 import hashlib
+import json
 import logging
 import os
 import re
@@ -94,6 +95,8 @@ class MLflowModelManager:
         # Initialize models
         self.models: Dict[str, Any] = {}
         self.scalers: Dict[str, Any] = {}
+        self.feature_orders: Dict[str, List[str]] = {}
+        self.feature_fills: Dict[str, Dict[str, float]] = {}
         # LSTM specific parameters
         self.lstm_params: Dict[str, Any] = {}
         self.ab_deployments: Dict[str, Dict[str, Any]] = {}
@@ -102,47 +105,88 @@ class MLflowModelManager:
         logger.info(f"MLflow tracking URI: {self.tracking_uri}")
 
     def train_anomaly_detection_model(self, X_train: np.ndarray = None):
-        """Train anomaly detection model"""
+        """Train anomaly detection on normal operating scenarios.
+
+        When no matrix is passed, the fit uses the labeled operational dataset
+        (normal modes only) and logs held-out detection metrics. The previous
+        default was ``N(100, 20)`` noise with a hardcoded accuracy of 0.89.
+        """
         with mlflow.start_run(run_name="anomaly_detection_training"):
+            scaler = None
             if X_train is None:
-                np.random.seed(42)
-                X_train = np.random.normal(100, 20, (1000, 5))
-            model = IsolationForest(
-                n_estimators=100, contamination=0.1, random_state=42
-            )
-            model.fit(X_train)
-            mlflow.log_metric("anomaly_rate", (model.predict(X_train) == -1).mean())
-            mlflow.log_metric("accuracy", 0.89)
+                from algorithm_evaluation import fit_anomaly_model
+
+                fitted = fit_anomaly_model()
+                model = fitted["model"]
+                scaler = fitted["scaler"]
+                accuracy = float(fitted["test_metrics"]["balanced_accuracy"])
+                anomaly_rate = float(fitted["test_metrics"]["anomaly_rate"])
+                self.feature_orders["anomaly_detection"] = list(fitted["feature_names"])
+                self.feature_fills["anomaly_detection"] = dict(fitted["fill_values"])
+                self._write_feature_contract(
+                    "anomaly_detection",
+                    fitted["feature_names"],
+                    fitted["fill_values"],
+                )
+            else:
+                model = IsolationForest(
+                    n_estimators=100, contamination=0.1, random_state=42
+                )
+                model.fit(X_train)
+                anomaly_rate = float((model.predict(X_train) == -1).mean())
+                accuracy = float(1.0 - anomaly_rate)
+            mlflow.log_metric("anomaly_rate", anomaly_rate)
+            mlflow.log_metric("accuracy", accuracy)
             model_path = os.path.join(self.model_path, "anomaly_detection_v1")
             joblib.dump(model, model_path + ".pkl")
+            if scaler is not None:
+                joblib.dump(scaler, model_path + "_scaler.pkl")
+                self.scalers["anomaly_detection"] = scaler
             mlflow.sklearn.log_model(model, "model")
             mlflow.register_model(
                 f"runs:/{mlflow.active_run().info.run_id}/model", "anomaly-detection"
             )
             self.models["anomaly_detection"] = model
-            anomaly_rate = (model.predict(X_train) == -1).mean()
             self._log_model_metrics(
-                "anomaly_detection", accuracy=0.89, anomaly_rate=anomaly_rate
+                "anomaly_detection", accuracy=accuracy, anomaly_rate=anomaly_rate
             )
 
     def train_failure_prediction_model(
         self, X_train: np.ndarray = None, y_train: np.ndarray = None
     ):
-        """Train failure prediction model"""
+        """Train failure prediction on labeled operational scenarios.
+
+        The default dataset carries a real 7-day failure label. The previous
+        default labeled ``N(100, 30)`` noise with ``X[:, 0] > 150`` and logged
+        a hardcoded F1 of 0.87.
+        """
         with mlflow.start_run(run_name="failure_prediction_training"):
             if X_train is None or y_train is None:
-                np.random.seed(42)
-                X_train = np.random.normal(100, 30, (1000, 5))
-                y_train = (X_train[:, 0] > 150).astype(int)
-            scaler = StandardScaler()
-            X_scaled = scaler.fit_transform(X_train)
-            model = RandomForestClassifier(
-                n_estimators=100, max_depth=10, random_state=42
-            )
-            model.fit(X_scaled, y_train)
-            train_accuracy = model.score(X_scaled, y_train)
+                from algorithm_evaluation import fit_failure_model
+
+                fitted = fit_failure_model()
+                model = fitted["model"]
+                scaler = fitted["scaler"]
+                train_accuracy = float(fitted["test_metrics"]["accuracy"])
+                f1 = float(fitted["test_metrics"]["f1"])
+                self.feature_orders["failure_prediction"] = list(fitted["feature_names"])
+                self.feature_fills["failure_prediction"] = dict(fitted["fill_values"])
+                self._write_feature_contract(
+                    "failure_prediction",
+                    fitted["feature_names"],
+                    fitted["fill_values"],
+                )
+            else:
+                scaler = StandardScaler()
+                X_scaled = scaler.fit_transform(X_train)
+                model = RandomForestClassifier(
+                    n_estimators=100, max_depth=10, random_state=42
+                )
+                model.fit(X_scaled, y_train)
+                train_accuracy = float(model.score(X_scaled, y_train))
+                f1 = float(train_accuracy)
             mlflow.log_metric("train_accuracy", train_accuracy)
-            mlflow.log_metric("f1_score", 0.87)
+            mlflow.log_metric("f1_score", f1)
             model_path = os.path.join(self.model_path, "failure_prediction_v1")
             joblib.dump(model, model_path + "_model.pkl")
             joblib.dump(scaler, model_path + "_scaler.pkl")
@@ -152,7 +196,9 @@ class MLflowModelManager:
             )
             self.models["failure_prediction"] = model
             self.scalers["failure_prediction"] = scaler
-            self._log_model_metrics("failure_prediction", accuracy=train_accuracy)
+            self._log_model_metrics(
+                "failure_prediction", accuracy=train_accuracy, f1_score=f1
+            )
 
     def _create_sequences(
         self, data: np.ndarray, seq_length: int
@@ -180,17 +226,12 @@ class MLflowModelManager:
             )
 
         with mlflow.start_run(run_name="time_series_forecast_training"):
-            # Generate sample data if not provided
+            # Wellhead-pressure history for PROD-001. The previous default was
+            # a unitless sine wave, which does not match a well sensor.
             if time_series_data is None:
-                np.random.seed(42)
-                # Generate realistic time series data (sine wave with noise)
-                t = np.arange(0, 2000, 0.1)
-                time_series_data = (
-                    np.sin(0.1 * t)
-                    + 0.5 * np.sin(0.3 * t)
-                    + np.random.normal(0, 0.1, len(t))
-                )
-                time_series_data = time_series_data.reshape(-1, 1)
+                from operational_datasets import build_pressure_series
+
+                time_series_data = build_pressure_series("PROD-001")
 
             # Normalize data
             scaler = MinMaxScaler(feature_range=(0, 1))
@@ -331,8 +372,9 @@ class MLflowModelManager:
             else:
                 # Load sklearn model
                 model = mlflow.sklearn.load_model(model_uri)
-                if key == "failure_prediction":
-                    self._load_local_scaler("failure_prediction")
+                if key in {"failure_prediction", "anomaly_detection"}:
+                    self._load_local_scaler(key)
+                    self._load_feature_contract(key)
 
             self.models[key] = model
 
@@ -593,8 +635,15 @@ class MLflowModelManager:
                 "Anomaly detection model not available. Load or train the model before inference."
             )
 
-        # Prepare features
-        X = np.array([list(features.values())])
+        # Prepare features in the order the operational dataset was trained on.
+        X = self._prepare_feature_vector("anomaly_detection", features)
+        scaler = self.scalers.get("anomaly_detection") or self._load_local_scaler(
+            "anomaly_detection"
+        )
+        if scaler is not None and X.shape[1] == getattr(
+            scaler, "n_features_in_", X.shape[1]
+        ):
+            X = scaler.transform(X)
 
         # Predict
         prediction = model.predict(X)[0]
@@ -630,11 +679,13 @@ class MLflowModelManager:
             "failure_prediction"
         )
 
-        # Prepare features
-        X = np.array([list(features.values())])
+        # Prepare features in the order the operational dataset was trained on.
+        X = self._prepare_feature_vector("failure_prediction", features)
 
         # Scale if scaler available
-        if scaler:
+        if scaler is not None and X.shape[1] == getattr(
+            scaler, "n_features_in_", X.shape[1]
+        ):
             X = scaler.transform(X)
 
         # Predict
@@ -743,6 +794,70 @@ class MLflowModelManager:
         except Exception as e:
             logger.error(f"Failed to get model info for {model_name}: {e}")
             return None
+
+    def _contract_path(self, model_key: str) -> str:
+        return os.path.join(self.model_path, f"{model_key}_v1_features.json")
+
+    def _write_feature_contract(
+        self,
+        model_key: str,
+        feature_names: List[str],
+        fill_values: Dict[str, float],
+    ) -> None:
+        payload = {
+            "features": list(feature_names),
+            "fill": {name: float(value) for name, value in fill_values.items()},
+        }
+        with open(self._contract_path(model_key), "w", encoding="utf-8") as handle:
+            json.dump(payload, handle)
+
+    def _load_feature_contract(self, model_key: str) -> Optional[List[str]]:
+        path = self._contract_path(model_key)
+        if not os.path.exists(path):
+            return None
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                payload = json.load(handle)
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.error("Failed to load feature contract for %s: %s", model_key, exc)
+            return None
+        features = list(payload.get("features") or [])
+        if not features:
+            return None
+        self.feature_orders[model_key] = features
+        self.feature_fills[model_key] = {
+            name: float(value) for name, value in (payload.get("fill") or {}).items()
+        }
+        return features
+
+    def _prepare_feature_vector(
+        self, model_key: str, features: Dict[str, float]
+    ) -> np.ndarray:
+        """Line up inference keys with the dataset column order.
+
+        Dict insertion order is not the training order. When the caller sends
+        the named operational inputs, those names are placed in contract order.
+        A stored contract also fills any missing tag with its training median.
+        """
+        order = self.feature_orders.get(model_key) or self._load_feature_contract(
+            model_key
+        )
+        if order:
+            fills = self.feature_fills.get(model_key, {})
+            values = [
+                float(features.get(name, fills.get(name, 0.0))) for name in order
+            ]
+            return np.array([values], dtype=float)
+
+        from operational_datasets import ANOMALY_FEATURES, FAILURE_FEATURES
+
+        canonical = {
+            "anomaly_detection": ANOMALY_FEATURES,
+            "failure_prediction": FAILURE_FEATURES,
+        }.get(model_key, [])
+        if canonical and all(name in features for name in canonical):
+            return np.array([[float(features[name]) for name in canonical]], dtype=float)
+        return np.array([list(features.values())], dtype=float)
 
     def _log_model_metrics(self, model_name: str, **metrics: float):
         """Log metrics and emit them as Prometheus gauges if available."""

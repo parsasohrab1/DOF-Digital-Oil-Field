@@ -24,6 +24,15 @@ def load_well_data(well_name: str, data_path: str = None) -> np.ndarray:
     if data_path is None:
         data_path = os.path.join(os.path.dirname(__file__), '..', 'data')
     
+    # Algorithm-specific well history (pressure column matches the LSTM input).
+    algorithm_csv = os.path.join(
+        data_path, "algorithm_datasets", f"timeseries_{well_name}.csv"
+    )
+    if os.path.exists(algorithm_csv):
+        df = pd.read_csv(algorithm_csv)
+        if "pressure" in df.columns:
+            return df["pressure"].values.reshape(-1, 1)
+
     # Try to load from CSV
     csv_file = os.path.join(data_path, f"{well_name}_sample_1week.csv")
     if os.path.exists(csv_file):

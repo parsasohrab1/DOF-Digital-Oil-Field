@@ -64,6 +64,10 @@ data/*.jsonl.gz
 !data/README.md
 !data/*.py
 !data/variables_list.csv
+# Per-algorithm operational datasets and the coverage report are source data,
+# not the large generated well dumps ignored above.
+!data/algorithm_datasets/
+!data/algorithm_datasets/**
 
 # Logs
 *.log

@@ -1,0 +1,593 @@
+{
+  "coverage_target": 0.8,
+  "scenarios_passed": 52,
+  "scenarios_total": 52,
+  "coverage": 1.0,
+  "passed": true,
+  "algorithms": [
+    {
+      "algorithm": "anomaly_detection",
+      "scenarios_passed": 12,
+      "scenarios_total": 12,
+      "scenario_coverage": 1.0,
+      "meets_target": true,
+      "params": {
+        "score_offset": -0.5438388444107783
+      },
+      "test_metrics": {
+        "balanced_accuracy": 0.962890625,
+        "anomaly_rate": 0.6796875,
+        "f1": 0.9787234042553191
+      },
+      "scenarios": [
+        {
+          "scenario": "choke_restriction",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.75,
+          "samples": 32
+        },
+        {
+          "scenario": "gas_lock",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.75,
+          "samples": 32
+        },
+        {
+          "scenario": "high_rate_producer",
+          "passed": true,
+          "metric": "false_positive_rate",
+          "value": 0.0,
+          "threshold": 0.2,
+          "samples": 32
+        },
+        {
+          "scenario": "injection_steady",
+          "passed": true,
+          "metric": "false_positive_rate",
+          "value": 0.15625,
+          "threshold": 0.2,
+          "samples": 32
+        },
+        {
+          "scenario": "mature_producer",
+          "passed": true,
+          "metric": "false_positive_rate",
+          "value": 0.0,
+          "threshold": 0.2,
+          "samples": 32
+        },
+        {
+          "scenario": "observation_monitoring",
+          "passed": true,
+          "metric": "false_positive_rate",
+          "value": 0.09375,
+          "threshold": 0.2,
+          "samples": 32
+        },
+        {
+          "scenario": "planned_shutdown",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.75,
+          "samples": 32
+        },
+        {
+          "scenario": "pump_bearing_wear",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.75,
+          "samples": 32
+        },
+        {
+          "scenario": "sand_production",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.75,
+          "samples": 32
+        },
+        {
+          "scenario": "separator_upset",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.75,
+          "samples": 32
+        },
+        {
+          "scenario": "tubing_leak",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.75,
+          "samples": 32
+        },
+        {
+          "scenario": "water_cut_breakthrough",
+          "passed": true,
+          "metric": "recall",
+          "value": 0.90625,
+          "threshold": 0.75,
+          "samples": 32
+        }
+      ]
+    },
+    {
+      "algorithm": "failure_prediction",
+      "scenarios_passed": 8,
+      "scenarios_total": 8,
+      "scenario_coverage": 1.0,
+      "meets_target": true,
+      "params": {
+        "max_depth": 8,
+        "min_samples_leaf": 1
+      },
+      "test_metrics": {
+        "accuracy": 1.0,
+        "f1": 1.0
+      },
+      "scenarios": [
+        {
+          "scenario": "bearing_wear_imminent",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "electrical_stress",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "healthy_high_rate",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "healthy_mature",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "motor_overload",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "post_overhaul",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "seal_leak_progression",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "startup_transient",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        }
+      ]
+    },
+    {
+      "algorithm": "rul",
+      "scenarios_passed": 16,
+      "scenarios_total": 16,
+      "scenario_coverage": 1.0,
+      "meets_target": true,
+      "params": {
+        "pump": {
+          "max_depth": 12
+        },
+        "valve": {
+          "max_depth": 20
+        },
+        "compressor": {
+          "max_depth": 12
+        },
+        "wellhead": {
+          "max_depth": 20
+        }
+      },
+      "test_metrics": {
+        "pump": {
+          "mae_hours": 274.8988008440923,
+          "r2": 0.992344143467069
+        },
+        "valve": {
+          "mae_hours": 252.71937820852085,
+          "r2": 0.9929824773746885
+        },
+        "compressor": {
+          "mae_hours": 244.1478747546013,
+          "r2": 0.9946310566676089
+        },
+        "wellhead": {
+          "mae_hours": 220.10649489831587,
+          "r2": 0.9944485261213815
+        }
+      },
+      "scenarios": [
+        {
+          "scenario": "pump:accelerated_wear",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 400.24565928737735,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "pump:early_life",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 145.0168677374756,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "pump:post_maintenance",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 305.35705976995195,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "pump:steady_midlife",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 248.9756165815644,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "valve:accelerated_wear",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 456.892122670067,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "valve:early_life",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 119.42766969547063,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "valve:post_maintenance",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 218.16652184446974,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "valve:steady_midlife",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 216.3911986240762,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "compressor:accelerated_wear",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 400.0059888219705,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "compressor:early_life",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 127.07032592404715,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "compressor:post_maintenance",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 226.93134116382686,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "compressor:steady_midlife",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 222.5838431085608,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "wellhead:accelerated_wear",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 348.1779846178783,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "wellhead:early_life",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 107.9142689721902,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "wellhead:post_maintenance",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 219.65602974427333,
+          "threshold": 700.0,
+          "samples": 32
+        },
+        {
+          "scenario": "wellhead:steady_midlife",
+          "passed": true,
+          "metric": "mae_hours",
+          "value": 204.67769625892169,
+          "threshold": 700.0,
+          "samples": 32
+        }
+      ]
+    },
+    {
+      "algorithm": "time_series_forecast",
+      "scenarios_passed": 4,
+      "scenarios_total": 4,
+      "scenario_coverage": 1.0,
+      "meets_target": true,
+      "params": {
+        "PROD-001": {
+          "alpha": 10.0,
+          "lags": [
+            1,
+            2,
+            3,
+            6,
+            12,
+            24
+          ]
+        },
+        "PROD-002": {
+          "alpha": 10.0,
+          "lags": [
+            1,
+            2,
+            3,
+            6,
+            12,
+            24
+          ]
+        },
+        "DEV-001": {
+          "alpha": 0.1,
+          "lags": [
+            1,
+            2,
+            3,
+            6,
+            12,
+            24
+          ]
+        },
+        "OBS-001": {
+          "alpha": 10.0,
+          "lags": [
+            1,
+            2,
+            3,
+            6,
+            12,
+            24
+          ]
+        }
+      },
+      "test_metrics": {
+        "PROD-001": {
+          "mae_psi": 5.544110708486671,
+          "persistence_mae": 12.730640633420578
+        },
+        "PROD-002": {
+          "mae_psi": 5.729503674276644,
+          "persistence_mae": 9.26811642348188
+        },
+        "DEV-001": {
+          "mae_psi": 6.061033524621002,
+          "persistence_mae": 6.94010044900716
+        },
+        "OBS-001": {
+          "mae_psi": 3.244271082247251,
+          "persistence_mae": 3.8090214096897372
+        }
+      },
+      "scenarios": [
+        {
+          "scenario": "PROD-001",
+          "passed": true,
+          "metric": "mae_psi",
+          "value": 5.544110708486671,
+          "threshold": 12.34872141441796,
+          "persistence_mae": 12.730640633420578,
+          "samples": 216
+        },
+        {
+          "scenario": "PROD-002",
+          "passed": true,
+          "metric": "mae_psi",
+          "value": 5.729503674276644,
+          "threshold": 8.990072930777423,
+          "persistence_mae": 9.26811642348188,
+          "samples": 216
+        },
+        {
+          "scenario": "DEV-001",
+          "passed": true,
+          "metric": "mae_psi",
+          "value": 6.061033524621002,
+          "threshold": 6.731897435536944,
+          "persistence_mae": 6.94010044900716,
+          "samples": 216
+        },
+        {
+          "scenario": "OBS-001",
+          "passed": true,
+          "metric": "mae_psi",
+          "value": 3.244271082247251,
+          "threshold": 3.694750767399045,
+          "persistence_mae": 3.8090214096897372,
+          "samples": 216
+        }
+      ]
+    },
+    {
+      "algorithm": "federated_learning",
+      "scenarios_passed": 12,
+      "scenarios_total": 12,
+      "scenario_coverage": 1.0,
+      "meets_target": true,
+      "params": {
+        "aggregation": "fedavg"
+      },
+      "test_metrics": {
+        "global_accuracy": 1.0,
+        "scenario_accuracy": 1.0
+      },
+      "scenarios": [
+        {
+          "scenario": "NODE-DEV-001:bearing_alarm",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-DEV-001:normal_operation",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-DEV-001:thermal_excursion",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-OBS-001:bearing_alarm",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-OBS-001:normal_operation",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-OBS-001:thermal_excursion",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-PROD-001:bearing_alarm",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-PROD-001:normal_operation",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-PROD-001:thermal_excursion",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-PROD-002:bearing_alarm",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-PROD-002:normal_operation",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        },
+        {
+          "scenario": "NODE-PROD-002:thermal_excursion",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.8,
+          "samples": 32
+        }
+      ]
+    }
+  ]
+}

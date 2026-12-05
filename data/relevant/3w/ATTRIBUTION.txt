@@ -1,0 +1,6 @@
+3W Dataset version 2.0.0
+Source: https://github.com/petrobras/3W
+License: CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Publisher: Petrobras
+Sample of real WELL-* instances used for relevant-environment validation.
