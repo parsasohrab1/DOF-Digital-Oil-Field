@@ -3,6 +3,7 @@
  * هدفمند: کیفیت داده سنسورهای سرچاهی/تولید/تجهیزات، outlier، mass-balance
  */
 import { DEHLORAN_WELLS, FIELD, getDehloranLiveState, SENSOR_VARIABLES } from './dehloranField'
+import { sensorTagId } from './sensorIds'
 
 function seeded(n: number) {
   const x = Math.sin(n * 12.9898) * 43758.5453
@@ -59,9 +60,9 @@ export type DvrReconciliationRow = {
   status: 'balanced' | 'minor' | 'material'
 }
 
-/** کلید سنسور: DEH-01.thp */
+/** کلید سنسور: DEH-01.thp — same id the tag catalog seeds. */
 export function dvrSensorId(wellId: string, varKey: string) {
-  return `${wellId}.${varKey}`
+  return sensorTagId(wellId, varKey)
 }
 
 export function parseDvrSensorId(sensorId: string) {

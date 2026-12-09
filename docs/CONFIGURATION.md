@@ -24,6 +24,8 @@ export ENVIRONMENT=production  # به طور خودکار به دنبال config
 
 اگر فایل مطابق نام انتخاب‌شده موجود نباشد، برنامه از `.env` در ریشه پروژه استفاده می‌کند.
 
+`docker-compose.dev.yml` و `infrastructure/docker/docker-compose.yml` متغیرهای مشترک را از یک anchor (`x-ogim-common-env`) به همهٔ سرویس‌ها می‌دهند: `SECRET_KEY`، `INTERNAL_SERVICE_TOKEN`، آدرس دیتابیس و `kafka:29092`. اگر فقط سرویس auth کلید جدا داشته باشد، توکنی که صادر می‌کند در بقیهٔ سرویس‌ها رد می‌شود. مقدارهای این anchor برای داخل شبکهٔ داکر است؛ فایل `development.env.example` برای فرایندی است که روی خود میزبان اجرا می‌شود (`localhost` و پورت `5433` برای Timescale).
+
 ## Secret Management
 
 در محیط‌های Production توصیه می‌شود مقادیر حساس از Secret Manager خارجی تزریق شوند:

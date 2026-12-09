@@ -6,6 +6,7 @@ Manages connectors, schema validation, and DLQ handling
 import asyncio
 import json
 import os
+import re
 import sys
 import time
 import httpx
@@ -44,7 +45,9 @@ from shared.edge_to_stream import edge_to_stream_bridge
 from shared.sensor_health import sensor_health_monitor
 from shared.mqtt_client import get_mqtt_client, MQTTMessageHandler
 from shared.lorawan_client import get_lorawan_client
-from shared.auth import require_authentication, require_roles
+from shared.auth import require_authentication, require_roles, require_roles_or_internal
+from shared.dehloran_catalog import seed_dehloran_tags_if_enabled
+from sqlalchemy import func
 from shared.metrics import setup_metrics
 from shared.tracing import setup_tracing
 from sqlalchemy.orm import Session
@@ -124,13 +127,71 @@ CONNECTION_STATUS = Counter(
     "Connection status changes (online/offline)",
     ["status"],
 )
+INGEST_BY_ORIGIN = Counter(
+    "ingest_records_by_origin_total",
+    "Accepted records partitioned by real, test, or simulated origin",
+    ["origin", "source"],
+)
+
+_DATA_ORIGINS = {"real", "test", "simulated"}
+_SIMULATED_ORIGIN = re.compile(r"(simulat|demo|mock|synthetic)", re.IGNORECASE)
+_TEST_ORIGIN = re.compile(
+    r"(^|[^a-z])(test|ci|sample|fixture)([^a-z]|$)", re.IGNORECASE
+)
+_pipeline_state = {
+    "last_ingest_at": None,
+    "last_source": None,
+    "last_origin": None,
+    "accepted": 0,
+    "rejected": 0,
+}
 
 
 def _record_validation(source: str, success: bool, reason: str = ""):
     if success:
+        _pipeline_state["accepted"] += 1
         VALIDATION_SUCCESS.labels(source=source).inc()
     else:
+        _pipeline_state["rejected"] += 1
         VALIDATION_FAILURE.labels(source=source, reason=reason or "unknown").inc()
+
+
+def resolve_data_origin(explicit: Optional[str], source: str) -> str:
+    """Classify a batch as real, test, or simulated.
+
+    An explicit value wins. Otherwise the source name is classified so a
+    demo feeder cannot be stored as field data by accident.
+    """
+    if explicit:
+        value = explicit.strip().lower()
+        if value not in _DATA_ORIGINS:
+            raise HTTPException(
+                status_code=422,
+                detail="data_origin must be one of: real, test, simulated",
+            )
+        return value
+    if _SIMULATED_ORIGIN.search(source or ""):
+        return "simulated"
+    if _TEST_ORIGIN.search(source or ""):
+        return "test"
+    return "real"
+
+
+def gateway_realtime_publish_url() -> str:
+    """URL of the gateway realtime hook.
+
+    Inside compose the gateway is ``api-gateway``. On the host, set
+    API_GATEWAY_HOST=localhost. A single SERVICE_HOST cannot name every
+    upstream, and defaulting this hop to localhost drops the push inside
+    the ingestion container.
+    """
+    explicit = (settings.API_GATEWAY_INTERNAL_URL or "").strip()
+    if explicit:
+        return explicit.rstrip("/") + "/internal/realtime/publish"
+    return (
+        f"http://{settings.API_GATEWAY_HOST}:{settings.API_GATEWAY_PORT}"
+        "/internal/realtime/publish"
+    )
 
 
 class SensorDataModel(BaseModel):
@@ -147,16 +208,26 @@ class SensorDataModel(BaseModel):
 class IngestRequest(BaseModel):
     records: List[SensorDataModel]
     source: str = Field(..., description="Data source identifier")
+    data_origin: Optional[str] = Field(
+        default=None,
+        description="real, test, or simulated. Inferred from source when omitted.",
+    )
 
 
 class IngestResponse(BaseModel):
     status: str
     records_ingested: int
     source: str
+    data_origin: str
 
 
-# Role dependencies
-require_ingest_read = require_roles({"system_admin", "data_engineer"})
+# Role dependencies. Read includes field viewers; writes stay with engineers.
+# Internal service token is accepted on read so reporting and the gateway
+# can pull snapshots.
+require_ingest_read = require_roles_or_internal(
+    {"system_admin", "data_engineer", "field_operator", "viewer"}
+)
+require_ingest_write = require_roles({"system_admin", "data_engineer"})
 require_ingest_admin = require_roles({"system_admin"})
 
 
@@ -173,6 +244,7 @@ async def startup_event():
     global mqtt_client, mqtt_handler, lorawan_client
     logger.info("Starting data ingestion service...")
     ensure_dev_tables()
+    seed_dehloran_tags_if_enabled()
     try:
         kafka_producer = KafkaProducerWrapper(KAFKA_TOPICS["RAW_SENSOR_DATA"])
 
@@ -330,11 +402,12 @@ async def ingest_data(
     background_tasks: BackgroundTasks,
     tsdb: Session = Depends(get_timescale_db),
     meta_db: Session = Depends(get_db),
-    _: Dict[str, Any] = Depends(require_ingest_read),
+    _: Dict[str, Any] = Depends(require_ingest_write),
 ) -> IngestResponse:
     """Ingest sensor data"""
     start_time = time.perf_counter()
     payload_bytes = 0
+    origin = resolve_data_origin(request.data_origin, request.source)
     try:
         validated_records = []
 
@@ -423,7 +496,10 @@ async def ingest_data(
                     if health_status.correction_applied
                     else record.data_quality
                 ),
+                data_origin=origin,
+                source=request.source,
             )
+            INGEST_BY_ORIGIN.labels(origin=origin, source=request.source).inc()
             tsdb.add(db_record)
             validated_records.append(record.dict())
             _record_validation(request.source, True)
@@ -460,7 +536,15 @@ async def ingest_data(
                         "No Kafka producer and no buffer - records may be lost"
                     )
 
-        logger.info(f"Ingested {len(validated_records)} records from {request.source}")
+        _pipeline_state["last_ingest_at"] = datetime.utcnow().isoformat() + "Z"
+        _pipeline_state["last_source"] = request.source
+        _pipeline_state["last_origin"] = origin
+        logger.info(
+            "Ingested %s %s records from %s",
+            len(validated_records),
+            origin,
+            request.source,
+        )
 
         duration = time.perf_counter() - start_time
         INGEST_LATENCY.labels(source=request.source).observe(duration)
@@ -474,8 +558,10 @@ async def ingest_data(
             status="success",
             records_ingested=len(validated_records),
             source=request.source,
+            data_origin=origin,
         )
     except HTTPException:
+        tsdb.rollback()
         # Preserve the specific status code/detail from the validation checks
         # above (422 unknown sensor, mismatch, out-of-range, ...) instead of
         # falling through to the generic 400 handler below.
@@ -496,6 +582,7 @@ async def ingest_data(
         if payload_bytes:
             INGEST_PAYLOAD_BYTES.labels(source=request.source).inc(payload_bytes)
         logger.error(f"Ingestion error: {e}")
+        tsdb.rollback()
         raise HTTPException(status_code=400, detail=f"Validation error: {str(e)}")
 
 
@@ -523,11 +610,6 @@ def buffer_records(records: List[dict], source: str):
     logger.info(f"Buffered {buffered_count}/{len(records)} records from {source}")
 
 
-GATEWAY_REALTIME_PUSH_URL = (
-    f"http://{os.getenv('SERVICE_HOST', 'localhost')}:8000/internal/realtime/publish"
-)
-
-
 async def push_to_gateway_realtime(records: List[dict], source: str):
     """Push freshly-ingested records straight to the Gateway's realtime
     WebSocket stream, instead of relying on the Gateway polling
@@ -538,7 +620,7 @@ async def push_to_gateway_realtime(records: List[dict], source: str):
     try:
         async with httpx.AsyncClient(timeout=2.0) as client:
             await client.post(
-                GATEWAY_REALTIME_PUSH_URL,
+                gateway_realtime_publish_url(),
                 headers={"X-Internal-Token": settings.INTERNAL_SERVICE_TOKEN},
                 json={
                     "type": "sensor_data",
@@ -797,6 +879,8 @@ async def get_sensor_data(
             "timestamp": r.timestamp.isoformat(),
             "value": r.value,
             "data_quality": r.data_quality,
+            "data_origin": r.data_origin,
+            "source": r.source,
             "anomaly_flag": r.anomaly_flag,
             "anomaly_score": r.anomaly_score,
         }
@@ -829,6 +913,65 @@ async def get_edge_stream_stats(_: Dict[str, Any] = Depends(require_authenticati
         raise HTTPException(status_code=503, detail="Edge Computing not enabled")
 
     return edge_to_stream_bridge.get_latency_stats()
+
+
+@app.get("/pipeline/status")
+async def pipeline_status(
+    tsdb: Session = Depends(get_timescale_db),
+    meta_db: Session = Depends(get_db),
+    _: Dict[str, Any] = Depends(require_ingest_read),
+):
+    """Where readings are in the ingest path, and which origin they have.
+
+    status is ``receiving`` after at least one accepted batch, ``idle`` when
+    the process is up but nothing has arrived, and ``degraded`` when Kafka
+    was not created.
+    """
+    origin_counts: Dict[str, int] = {}
+    try:
+        rows = (
+            tsdb.query(SensorData.data_origin, func.count(SensorData.id))
+            .group_by(SensorData.data_origin)
+            .all()
+        )
+        origin_counts = {(origin or "unknown"): int(count) for origin, count in rows}
+    except Exception as exc:
+        logger.warning("Could not count readings by origin: %s", exc)
+
+    kafka_ready = kafka_producer is not None
+    if not kafka_ready:
+        status_name = "degraded"
+    elif _pipeline_state["last_ingest_at"]:
+        status_name = "receiving"
+    else:
+        status_name = "idle"
+
+    return {
+        "status": status_name,
+        "kafka": {
+            "configured_bootstrap": settings.KAFKA_BOOTSTRAP_SERVERS,
+            "producer_ready": kafka_ready,
+        },
+        "timescale": {"records_by_origin": origin_counts},
+        "tag_catalog": {"tags": meta_db.query(Tag).count()},
+        "connectors": {
+            "opcua": {
+                "configured": bool(settings.OPCUA_SERVER_URL),
+                "connected": bool(opcua_client and getattr(opcua_client, "connected", False)),
+            },
+            "mqtt": {"enabled": bool(settings.MQTT_ENABLED), "connected": mqtt_client is not None},
+            "lorawan": {
+                "enabled": bool(settings.LORAWAN_ENABLED),
+                "connected": lorawan_client is not None,
+            },
+        },
+        "gateway_publish_url": gateway_realtime_publish_url(),
+        "last_ingest_at": _pipeline_state["last_ingest_at"],
+        "last_source": _pipeline_state["last_source"],
+        "last_origin": _pipeline_state["last_origin"],
+        "accepted_since_start": _pipeline_state["accepted"],
+        "rejected_since_start": _pipeline_state["rejected"],
+    }
 
 
 @app.get("/health")

@@ -2,7 +2,7 @@
 Shared database configuration and utilities
 """
 
-from sqlalchemy import create_engine, pool
+from sqlalchemy import create_engine, pool, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from contextlib import contextmanager
@@ -15,14 +15,10 @@ from .config import settings
 
 logger = logging.getLogger(__name__)
 
-# Database URLs from environment variables
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql://ogim_user:ogim_password@postgres:5432/ogim"
-)
-
-TIMESCALE_URL = os.getenv(
-    "TIMESCALE_URL", "postgresql://ogim_user:ogim_password@timescaledb:5432/ogim_tsdb"
-)
+# Same Settings object every service loads (env file + process env). Reading
+# os.getenv here ignored config/development.env and diverged from settings.
+DATABASE_URL = settings.DATABASE_URL
+TIMESCALE_URL = settings.TIMESCALE_URL
 
 # Create engines
 engine = create_engine(
@@ -145,6 +141,8 @@ def ensure_dev_tables() -> None:
     ("relation ... does not exist"). Production must keep using Alembic.
     Disable with AUTO_CREATE_TABLES=false.
     """
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return
     if os.getenv("ENVIRONMENT", "development").lower() != "development":
         return
     if os.getenv("AUTO_CREATE_TABLES", "true").lower() in ("0", "false", "no"):
@@ -154,5 +152,26 @@ def ensure_dev_tables() -> None:
     for name, bind in (("primary", engine), ("timescale", timescale_engine)):
         try:
             Base.metadata.create_all(bind=bind)
+            _align_sensor_data_schema(bind)
         except Exception as exc:
             logger.warning("Could not auto-create %s tables: %s", name, exc)
+
+
+def _align_sensor_data_schema(bind) -> None:
+    """Keep existing Postgres volumes compatible with the split-database model.
+
+    A ForeignKey from sensor_data.tag_id to tags cannot be enforced when the
+    reading table and the tag catalog live in different databases, and it
+    rejects otherwise valid ingests. Origin columns distinguish real, test,
+    and simulated readings.
+    """
+    if bind.dialect.name != "postgresql":
+        return
+    statements = (
+        "ALTER TABLE IF EXISTS sensor_data DROP CONSTRAINT IF EXISTS sensor_data_tag_id_fkey",
+        "ALTER TABLE IF EXISTS sensor_data ADD COLUMN IF NOT EXISTS data_origin VARCHAR(20) NOT NULL DEFAULT 'real'",
+        "ALTER TABLE IF EXISTS sensor_data ADD COLUMN IF NOT EXISTS source VARCHAR(100)",
+    )
+    with bind.begin() as conn:
+        for statement in statements:
+            conn.execute(text(statement))

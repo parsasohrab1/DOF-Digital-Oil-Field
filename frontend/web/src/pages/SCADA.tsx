@@ -12,6 +12,7 @@ import {
   Cell,
 } from 'recharts'
 import { FIELD, DEHLORAN_WELLS, STATUS_COLOR, STATUS_LABEL_FA, getDehloranLiveState } from '../data/dehloranField'
+import { sensorTagId } from '../data/sensorIds'
 import {
   getScadaConnections,
   getScadaTags,
@@ -65,7 +66,7 @@ export default function SCADA() {
   const [tab, setTab] = useState<Tab>('overview')
   const [selectedConn, setSelectedConn] = useState('OPC-RTU-PAD-A')
   const [selectedWell, setSelectedWell] = useState('DEH-01')
-  const [selectedTagId, setSelectedTagId] = useState('DEH-01.THP')
+  const [selectedTagId, setSelectedTagId] = useState(sensorTagId('DEH-01', 'thp'))
   const [connOverride, setConnOverride] = useState<Record<string, ConnStatus>>({})
   const [writeLog, setWriteLog] = useState<string[]>([])
   const [setpoints, setSetpoints] = useState<ControlSetpoint[]>([])
@@ -561,7 +562,7 @@ export default function SCADA() {
                   className={selectedWell === w.id ? 'active' : ''}
                   onClick={() => {
                     setSelectedWell(w.id)
-                    setSelectedTagId(`${w.id}.THP`)
+                    setSelectedTagId(sensorTagId(w.id, 'thp'))
                   }}
                 >
                   {w.id.replace('DEH-', '')}

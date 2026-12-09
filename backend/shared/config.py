@@ -48,6 +48,10 @@ elif candidate_env_file.name.endswith(".example") and env_name == "production":
     )
 
 DEFAULT_SECRET_KEY = "change-this-secret-key-in-production-minimum-32-characters"
+# Well-known compose/dev values. Fine for local stacks, refused in production
+# so every service cannot silently boot with a forgeable shared secret.
+DEV_COMPOSE_SECRET_KEY = "dev-secret-key-change-in-production-32-chars-minimum"
+DEV_INTERNAL_SERVICE_TOKEN = "dev-internal-token-change-in-production"
 DEFAULT_DB_PASSWORD = "ogim_password"
 
 
@@ -169,6 +173,16 @@ class Settings(BaseSettings):
     DATA_INGESTION_SERVICE_URL: str = Field(
         default="http://data-ingestion-service:8002", env="DATA_INGESTION_SERVICE_URL"
     )
+    # Host of the gateway as seen by other containers (api-gateway) or by a
+    # process on the host (localhost). Not a single SERVICE_HOST for every hop.
+    API_GATEWAY_HOST: str = Field(default="api-gateway", env="API_GATEWAY_HOST")
+    API_GATEWAY_PORT: int = Field(default=8000, env="API_GATEWAY_PORT")
+    API_GATEWAY_INTERNAL_URL: Optional[str] = Field(
+        default=None, env="API_GATEWAY_INTERNAL_URL"
+    )
+    # Insert the Dehloran tag catalog when empty. Off unless the env file or
+    # compose stack turns it on, so production does not load demo tags.
+    SEED_DEHLORAN_TAGS: bool = Field(default=False, env="SEED_DEHLORAN_TAGS")
     ML_INFERENCE_SERVICE_URL: str = Field(
         default="http://ml-inference-service:8003", env="ML_INFERENCE_SERVICE_URL"
     )
@@ -398,9 +412,16 @@ class Settings(BaseSettings):
             return self
 
         problems = []
-        if self.SECRET_KEY == DEFAULT_SECRET_KEY or len(self.SECRET_KEY) < 32:
+        if (
+            self.SECRET_KEY in {DEFAULT_SECRET_KEY, DEV_COMPOSE_SECRET_KEY}
+            or len(self.SECRET_KEY) < 32
+        ):
             problems.append(
                 "SECRET_KEY is missing/default/too short (need a real value >= 32 chars)"
+            )
+        if self.INTERNAL_SERVICE_TOKEN in {"", DEV_INTERNAL_SERVICE_TOKEN}:
+            problems.append(
+                "INTERNAL_SERVICE_TOKEN is missing or still the shared dev placeholder"
             )
         if DEFAULT_DB_PASSWORD in self.DATABASE_URL:
             problems.append(

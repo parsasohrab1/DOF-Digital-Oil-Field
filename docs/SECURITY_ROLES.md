@@ -16,7 +16,8 @@
 
 ## مسیرهای مرتبط
 - احراز هویت: `auth-service` (`/token`, `/refresh`, `/users`).  
-- کنترل نقش‌ها در gateway: فایل `backend/api-gateway/main.py` (`SERVICE_ROLE_REQUIREMENTS`).  
+- کنترل نقش‌ها در gateway: فایل `backend/api-gateway/main.py` (`SERVICE_ROLE_REQUIREMENTS`). برای هر سرویس یک مجموعهٔ خواندن (GET) و یک مجموعهٔ نوشتن جدا است تا `viewer` گزارش و هشدار را ببیند ولی فرمان نسازد، و `field_operator` / `operator` فرمان بسازند در حالی که تأیید فرمان داخل خود سرویس فقط برای `system_admin` باز می‌ماند.
+- خواندن داخلی بین سرویس‌ها (گیت‌وی و گزارش‌گیری به سمت ingestion و هشدار) با هدر `X-Internal-Token` انجام می‌شود. این هدر از کلاینت بیرونی عبور داده نمی‌شود و در production نباید مقدار پیش‌فرض توسعه باشد.  
 - وابستگی‌های نقش در هر سرویس:  
   - `alert-service/main.py`: `require_alert_read/write/admin`  
   - `command-control-service/main.py`: `require_command_read/admin`  

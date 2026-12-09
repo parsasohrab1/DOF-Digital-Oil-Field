@@ -1,5 +1,25 @@
 version: '3.8'
 
+# One env map for every application container. Auth, the gateway, and the
+# other services must share SECRET_KEY and INTERNAL_SERVICE_TOKEN or JWTs
+# and service-to-service calls fail. Host-side processes use
+# config/development.env.example instead (localhost ports).
+x-ogim-common-env: &ogim-common-env
+  ENVIRONMENT: development
+  SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production-32-chars-minimum}
+  INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token-change-in-production}
+  DATABASE_URL: postgresql://ogim_user:${POSTGRES_PASSWORD:-ogim_password}@postgres:5432/ogim
+  TIMESCALE_URL: postgresql://ogim_user:${POSTGRES_PASSWORD:-ogim_password}@timescaledb:5432/ogim_tsdb
+  REDIS_URL: redis://redis:6379/0
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  API_GATEWAY_HOST: api-gateway
+  API_GATEWAY_PORT: "8000"
+  DATA_INGESTION_SERVICE_URL: http://data-ingestion-service:8002
+  SEED_DEHLORAN_TAGS: "true"
+  LOG_LEVEL: ${LOG_LEVEL:-DEBUG}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+  AUTO_CREATE_TABLES: "true"
+
 services:
   # Databases
   postgres:
@@ -8,7 +28,7 @@ services:
     environment:
       POSTGRES_DB: ogim
       POSTGRES_USER: ogim_user
-      POSTGRES_PASSWORD: ogim_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ogim_password}
     ports:
       - "5432:5432"
     volumes:
@@ -25,7 +45,7 @@ services:
     environment:
       POSTGRES_DB: ogim_tsdb
       POSTGRES_USER: ogim_user
-      POSTGRES_PASSWORD: ogim_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ogim_password}
     ports:
       - "5433:5432"
     volumes:
@@ -91,11 +111,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - REDIS_URL=redis://redis:6379/0
-      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -113,10 +129,7 @@ services:
     ports:
       - "8001:8001"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - SECRET_KEY=dev-secret-key-change-in-production-32-chars-minimum
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -130,11 +143,10 @@ services:
     ports:
       - "8002:8002"
     environment:
-      - TIMESCALE_URL=postgresql://ogim_user:ogim_password@timescaledb:5432/ogim_tsdb
-      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
+      postgres:
+        condition: service_healthy
       timescaledb:
         condition: service_healthy
       kafka:
@@ -149,9 +161,8 @@ services:
     ports:
       - "8003:8003"
     environment:
-      - LOG_LEVEL=DEBUG
-      - MODEL_STORAGE_PATH=/app/models
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
+      MODEL_STORAGE_PATH: /app/models
     volumes:
       - ml_models:/app/models
     restart: unless-stopped
@@ -164,10 +175,7 @@ services:
     ports:
       - "8004:8004"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -183,10 +191,7 @@ services:
     ports:
       - "8005:8005"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - TIMESCALE_URL=postgresql://ogim_user:ogim_password@timescaledb:5432/ogim_tsdb
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -202,10 +207,7 @@ services:
     ports:
       - "8006:8006"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -221,9 +223,7 @@ services:
     ports:
       - "8007:8007"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -237,10 +237,7 @@ services:
     ports:
       - "8008:8008"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - TIMESCALE_URL=postgresql://ogim_user:ogim_password@timescaledb:5432/ogim_tsdb
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -256,10 +253,7 @@ services:
     ports:
       - "8011:8011"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - TIMESCALE_URL=postgresql://ogim_user:ogim_password@timescaledb:5432/ogim_tsdb
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -275,10 +269,7 @@ services:
     ports:
       - "8012:8012"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -294,9 +285,7 @@ services:
     ports:
       - "8013:8013"
     environment:
-      - TIMESCALE_URL=postgresql://ogim_user:ogim_password@timescaledb:5432/ogim_tsdb
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       timescaledb:
         condition: service_healthy
@@ -310,9 +299,7 @@ services:
     ports:
       - "8014:8014"
     environment:
-      - TIMESCALE_URL=postgresql://ogim_user:ogim_password@timescaledb:5432/ogim_tsdb
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       timescaledb:
         condition: service_healthy
@@ -326,8 +313,7 @@ services:
     ports:
       - "8009:8009"
     environment:
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     restart: unless-stopped
 
   erp-integration-service:
@@ -338,9 +324,7 @@ services:
     ports:
       - "8010:8010"
     environment:
-      - DATABASE_URL=postgresql://ogim_user:ogim_password@postgres:5432/ogim
-      - LOG_LEVEL=DEBUG
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      <<: *ogim-common-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -387,8 +371,10 @@ services:
     ports:
       - "3001:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_AUTH_ANONYMOUS_ENABLED=true
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-ogim-grafana-dev-change-me}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
       - grafana_data:/var/lib/grafana
       - ./infrastructure/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro

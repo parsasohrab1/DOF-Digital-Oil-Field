@@ -9,6 +9,7 @@ import {
   getDehloranLiveState,
   type WellLiveState,
 } from './dehloranField'
+import { sensorTagId } from './sensorIds'
 
 export type ProtocolKind = 'OPC-UA' | 'Modbus-TCP' | 'MQTT-Bridge'
 export type ConnStatus = 'online' | 'degraded' | 'offline'
@@ -224,7 +225,7 @@ export function getScadaTags(tick = Date.now(), wellFilter?: string): ScadaTag[]
 
     tags.push(
       {
-        id: `${w.id}.THP`,
+        id: sensorTagId(w.id, 'thp'),
         connectionId: conn,
         protocol: 'OPC-UA',
         address: `ns=2;s=Wells.${w.id}.THP`,
@@ -240,7 +241,7 @@ export function getScadaTags(tick = Date.now(), wellFilter?: string): ScadaTag[]
         purpose: 'پایش فشار سرچاه برای کنترل تولید و ایمنی',
       },
       {
-        id: `${w.id}.THT`,
+        id: sensorTagId(w.id, 'tht'),
         connectionId: conn,
         protocol: 'OPC-UA',
         address: `ns=2;s=Wells.${w.id}.THT`,
@@ -256,7 +257,7 @@ export function getScadaTags(tick = Date.now(), wellFilter?: string): ScadaTag[]
         purpose: 'پایش دمای سیال سرچاه',
       },
       {
-        id: `${w.id}.CHP`,
+        id: sensorTagId(w.id, 'chp'),
         connectionId: conn,
         protocol: 'OPC-UA',
         address: `ns=2;s=Wells.${w.id}.CHP`,
@@ -272,7 +273,7 @@ export function getScadaTags(tick = Date.now(), wellFilter?: string): ScadaTag[]
         purpose: 'تشخیص نشتی غلاف و یکپارچگی چاه',
       },
       {
-        id: `${w.id}.CHOKE_POS`,
+        id: sensorTagId(w.id, 'choke_pos'),
         connectionId: 'MB-PROCESS-PLC',
         protocol: 'Modbus-TCP',
         address: `Holding[${40010 + i}]`,
@@ -288,7 +289,7 @@ export function getScadaTags(tick = Date.now(), wellFilter?: string): ScadaTag[]
         purpose: 'ست‌پوینت دستی/اپراتور هوشمند برای تنظیم دبی',
       },
       {
-        id: `${w.id}.ESP_HZ`,
+        id: sensorTagId(w.id, 'esp_hz'),
         connectionId: 'MB-ESP-VFD',
         protocol: 'Modbus-TCP',
         address: `Holding[${41000 + i * 10}]`,
@@ -304,7 +305,7 @@ export function getScadaTags(tick = Date.now(), wellFilter?: string): ScadaTag[]
         purpose: 'کنترل سرعت پمپ برای حفظ دبی هدف',
       },
       {
-        id: `${w.id}.ESP_AMP`,
+        id: sensorTagId(w.id, 'esp_amp'),
         connectionId: 'MB-ESP-VFD',
         protocol: 'Modbus-TCP',
         address: `Input[${30010 + i}]`,
@@ -320,7 +321,7 @@ export function getScadaTags(tick = Date.now(), wellFilter?: string): ScadaTag[]
         purpose: 'تشخیص اضافه جریان و خرابی قریب‌الوقوع',
       },
       {
-        id: `${w.id}.ESD`,
+        id: sensorTagId(w.id, 'esd'),
         connectionId: conn,
         protocol: 'OPC-UA',
         address: `ns=2;s=Wells.${w.id}.ESD_TRIP`,
@@ -689,7 +690,7 @@ export function getScadaAlarms(tick = Date.now()): ScadaAlarm[] {
         title: `وضعیت بحرانی ${w.nameFa}`,
         detail: `امتیاز سلامت ${w.healthScore} · درصد آب ${w.waterCut}% · ریسک تجهیزات ${w.equipmentRisk}%`,
         action: 'بررسی فشار سرچاهی، جریان پمپ و تریپ توقف اضطراری؛ در صورت نیاز چاه را ایمن کنید.',
-        tagId: `${w.id}.THP`,
+        tagId: sensorTagId(w.id, 'thp'),
         at: now,
       })
     } else if (w.status === 'warning') {
@@ -701,7 +702,7 @@ export function getScadaAlarms(tick = Date.now()): ScadaAlarm[] {
         title: `هشدار عملکرد ${w.id}`,
         detail: `افت ۳۰روزه ${w.declinePct30d}% · آب تولیدی ${w.waterCut}%`,
         action: 'ست‌پوینت شیر کنترل جریان و سرعت پمپ را با اپراتور هوشمند هماهنگ کنید.',
-        tagId: `${w.id}.CHOKE_POS`,
+        tagId: sensorTagId(w.id, 'choke_pos'),
         at: now,
       })
     }
@@ -714,7 +715,7 @@ export function getScadaAlarms(tick = Date.now()): ScadaAlarm[] {
         title: `پمپ ${w.id} خارج از سرویس`,
         detail: 'فرکانس و جریان پمپ صفر است.',
         action: 'وضعیت درایو فرکانس متغیر، اینترلاک و تغذیه را بررسی کنید.',
-        tagId: `${w.id}.ESP_HZ`,
+        tagId: sensorTagId(w.id, 'esp_hz'),
         at: now,
       })
     }

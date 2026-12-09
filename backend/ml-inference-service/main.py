@@ -46,7 +46,7 @@ except ImportError:
     logger.warning("Advanced LSTM model not available")
 
 try:
-    from prometheus_client import Counter, Histogram
+    from prometheus_client import Counter, Gauge, Histogram
 
     METRICS_ENABLED = True
     INFERENCE_REQUESTS = Counter(
@@ -64,9 +64,22 @@ try:
         "Inference latency in seconds",
         ["model_type"],
     )
+    # Registered at import so later training can publish ml_model_accuracy
+    # without a second collector. Do not set a placeholder 0: the accuracy
+    # alert would fire before any model has been evaluated.
+    try:
+        MODEL_ACCURACY = Gauge(
+            "ml_model_accuracy",
+            "Latest evaluated model accuracy (0-1)",
+            ["model"],
+        )
+    except ValueError:
+        from prometheus_client import REGISTRY
+
+        MODEL_ACCURACY = REGISTRY._names_to_collectors["ml_model_accuracy"]
 except ImportError:  # pragma: no cover - dependency optional at runtime
     METRICS_ENABLED = False
-    INFERENCE_REQUESTS = INFERENCE_ERRORS = INFERENCE_LATENCY = None  # type: ignore
+    INFERENCE_REQUESTS = INFERENCE_ERRORS = INFERENCE_LATENCY = MODEL_ACCURACY = None  # type: ignore
 
 # Import MLflow integration
 try:

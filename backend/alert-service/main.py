@@ -21,7 +21,11 @@ from shared.models import Alert, AlertRule, User
 from shared.config import settings
 from shared.logging_config import setup_logging
 from shared.kafka_utils import KafkaProducerWrapper, KAFKA_TOPICS
-from shared.auth import require_authentication, require_roles
+from shared.auth import (
+    require_authentication,
+    require_authentication_or_internal,
+    require_roles,
+)
 from shared.tracing import setup_tracing
 from shared.metrics import setup_metrics
 from sqlalchemy.orm import Session
@@ -308,7 +312,7 @@ async def _send_push_notification(
 
 
 # Role dependencies
-require_alert_read = require_authentication
+require_alert_read = require_authentication_or_internal
 require_alert_write = require_roles({"system_admin", "field_operator", "data_engineer"})
 require_alert_admin = require_roles({"system_admin"})
 

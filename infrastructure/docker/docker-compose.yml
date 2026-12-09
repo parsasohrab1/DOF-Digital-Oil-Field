@@ -1,5 +1,22 @@
 version: '3.8'
 
+# Keep this map aligned with the anchor in docker-compose.dev.yml.
+x-ogim-common-env: &ogim-common-env
+  ENVIRONMENT: development
+  SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production-32-chars-minimum}
+  INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token-change-in-production}
+  DATABASE_URL: postgresql://ogim_user:${POSTGRES_PASSWORD:-ogim_password}@postgres:5432/ogim
+  TIMESCALE_URL: postgresql://ogim_user:${POSTGRES_PASSWORD:-ogim_password}@timescaledb:5432/ogim_tsdb
+  REDIS_URL: redis://redis:6379/0
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  API_GATEWAY_HOST: api-gateway
+  API_GATEWAY_PORT: "8000"
+  DATA_INGESTION_SERVICE_URL: http://data-ingestion-service:8002
+  SEED_DEHLORAN_TAGS: "true"
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+  AUTO_CREATE_TABLES: "true"
+
 services:
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.110.0
@@ -37,6 +54,11 @@ services:
       - grafana_data:/var/lib/grafana
       - ../grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
       - ../grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-ogim-grafana-dev-change-me}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
     depends_on:
       - prometheus
       - tempo
@@ -59,8 +81,17 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   # PostgreSQL
   postgres:
@@ -68,9 +99,14 @@ services:
     environment:
       POSTGRES_DB: ogim
       POSTGRES_USER: ogim_user
-      POSTGRES_PASSWORD: ogim_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ogim_password}
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ogim_user -d ogim"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -80,9 +116,24 @@ services:
     environment:
       POSTGRES_DB: ogim_tsdb
       POSTGRES_USER: ogim_user
-      POSTGRES_PASSWORD: ogim_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ogim_password}
     ports:
       - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ogim_user -d ogim_tsdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     volumes:
       - timescaledb_data:/var/lib/postgresql/data
 
@@ -94,11 +145,14 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - kafka
-      - postgres
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      <<: *ogim-common-env
 
   # Auth Service
   auth-service:
@@ -108,9 +162,10 @@ services:
     ports:
       - "8001:8001"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      <<: *ogim-common-env
 
   # Data Ingestion Service
   data-ingestion-service:
@@ -120,9 +175,14 @@ services:
     ports:
       - "8002:8002"
     depends_on:
-      - kafka
+      postgres:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      <<: *ogim-common-env
 
   # ML Inference Service
   ml-inference-service:
@@ -132,9 +192,10 @@ services:
     ports:
       - "8003:8003"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      <<: *ogim-common-env
 
   # Alert Service
   alert-service:
@@ -144,9 +205,12 @@ services:
     ports:
       - "8004:8004"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      <<: *ogim-common-env
 
   # Reporting Service
   reporting-service:
@@ -156,10 +220,12 @@ services:
     ports:
       - "8005:8005"
     depends_on:
-      - postgres
-      - timescaledb
+      postgres:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      <<: *ogim-common-env
 
   # Command & Control Service
   command-control-service:
@@ -169,10 +235,12 @@ services:
     ports:
       - "8006:8006"
     depends_on:
-      - postgres
-      - kafka
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      <<: *ogim-common-env
 
   # Tag Catalog Service
   tag-catalog-service:
@@ -182,9 +250,10 @@ services:
     ports:
       - "8007:8007"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      <<: *ogim-common-env
 
   # Digital Twin Service
   digital-twin-service:
@@ -194,10 +263,12 @@ services:
     ports:
       - "8008:8008"
     depends_on:
-      - postgres
-      - timescaledb
+      postgres:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      <<: *ogim-common-env
 
 volumes:
   postgres_data:

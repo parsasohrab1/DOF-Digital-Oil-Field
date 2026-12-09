@@ -2,7 +2,7 @@ groups:
   - name: data-quality
     rules:
       - alert: IngestionFailureRateHigh
-        expr: rate(ingest_validation_failure_total[5m]) / (rate(ingest_validation_success_total[5m]) + rate(ingest_validation_failure_total[5m])) > 0.1
+        expr: (rate(ingest_validation_failure_total[5m]) / (rate(ingest_validation_success_total[5m]) + rate(ingest_validation_failure_total[5m])) > 0.1) and ((rate(ingest_validation_success_total[5m]) + rate(ingest_validation_failure_total[5m])) > 0)
         for: 10m
         labels:
           severity: warning
