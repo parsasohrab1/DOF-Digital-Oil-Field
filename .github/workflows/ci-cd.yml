@@ -153,10 +153,46 @@ jobs:
     - name: Build and push Docker image
       uses: docker/build-push-action@v4
       with:
-        context: ./backend/${{ matrix.service }}
+        # Dockerfiles expect backend/ as the build context (they COPY shared/ and <service>/).
+        context: ./backend
+        file: ./backend/${{ matrix.service }}/Dockerfile
         push: true
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
+
+  build-backend-pr:
+    name: Validate Backend Images (PR)
+    needs: [lint]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - api-gateway
+          - auth-service
+          - data-ingestion-service
+          - ml-inference-service
+          - alert-service
+          - reporting-service
+          - command-control-service
+          - tag-catalog-service
+          - digital-twin-service
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Build image (validate only; no push, no registry login)
+      uses: docker/build-push-action@v4
+      with:
+        # Same corrected context/file as the push-to-main build-backend job.
+        # Validates the Dockerfile + context fix on every PR without publishing.
+        context: ./backend
+        file: ./backend/${{ matrix.service }}/Dockerfile
+        push: false
+        tags: ${{ matrix.service }}:pr-validate
 
   build-frontend:
     name: Build Frontend
