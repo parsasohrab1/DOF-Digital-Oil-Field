@@ -123,13 +123,17 @@ async def _fetch_sensor_data(
     if cached and cached["expires_at"] > now_ts:
         return cached["data"]
 
-    service_url = os.getenv("DATA_INGESTION_SERVICE_URL", "http://localhost:8002")
+    service_url = settings.DATA_INGESTION_SERVICE_URL.rstrip("/")
     params: Dict[str, Any] = {"limit": limit}
     if well_name:
         params["well_name"] = well_name
 
     async with httpx.AsyncClient(timeout=10.0) as client:
-        response = await client.get(f"{service_url}/sensor-data", params=params)
+        response = await client.get(
+            f"{service_url}/sensor-data",
+            params=params,
+            headers={"X-Internal-Token": settings.INTERNAL_SERVICE_TOKEN},
+        )
         response.raise_for_status()
         payload = response.json()
         records = payload.get("records", [])

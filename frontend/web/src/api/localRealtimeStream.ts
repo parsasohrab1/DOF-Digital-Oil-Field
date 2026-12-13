@@ -1,5 +1,6 @@
 import { getDehloranAlerts } from '../data/dehloranAlerts'
 import { getDehloranLiveState, SENSOR_VARIABLES } from '../data/dehloranField'
+import { sensorTagId } from '../data/sensorIds'
 import type { RealtimeSnapshotPayload } from './realtimeStream'
 import type { LiveTransport } from './offlineMode'
 
@@ -34,9 +35,11 @@ export function startLocalRealtimeStream(handlers: Handlers): () => void {
       }
       return SENSOR_VARIABLES.filter((s) => s.key in values).map((s) => ({
         well_name: w.id,
+        sensor_id: sensorTagId(w.id, s.key),
         tag: s.key,
         value: values[s.key as keyof typeof values],
         unit: s.unit,
+        data_origin: 'simulated',
         timestamp: new Date(tick).toISOString(),
         status: w.status,
       }))

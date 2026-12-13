@@ -295,6 +295,7 @@ def evaluate_relevant_environment(windows: Optional[pd.DataFrame] = None) -> Dic
         "license": "CC BY 4.0",
         "upstream": "https://github.com/petrobras/3W",
         "not_claimed": "This is not a customer-field pilot and it does not close a control loop on a live well.",
+        "unscored": "3W v2 has no BSW tag, so abrupt BSW (labels 1 and 101) is not scored. The federated fourth input is choke-pressure deviation (P-MON-CKP), not a vibration sensor.",
         "windows": {
             "train": int((windows["split"] == "train").sum()),
             "val": int((windows["split"] == "val").sum()),

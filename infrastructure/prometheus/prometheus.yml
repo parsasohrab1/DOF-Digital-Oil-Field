@@ -9,8 +9,10 @@ rule_files:
 
 scrape_configs:
   - job_name: "ogim-services"
+    metrics_path: /metrics
     static_configs:
       - targets:
+          - "api-gateway:8000"
           - "auth-service:8001"
           - "data-ingestion-service:8002"
           - "ml-inference-service:8003"
@@ -19,5 +21,9 @@ scrape_configs:
           - "command-control-service:8006"
           - "tag-catalog-service:8007"
           - "digital-twin-service:8008"
+          - "edge-computing-service:8009"
+          - "erp-integration-service:8010"
           - "dvr-service:8011"
-          - "api-gateway:8000"
+          - "remote-operations-service:8012"
+          - "data-variables-service:8013"
+          - "storage-optimization-service:8014"

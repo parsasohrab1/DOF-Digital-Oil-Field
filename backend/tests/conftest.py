@@ -34,6 +34,7 @@ TEST_DATABASE_URL = "sqlite:///./test.db"
 def test_engine():
     """Create test database engine"""
     engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     yield engine
     Base.metadata.drop_all(bind=engine)

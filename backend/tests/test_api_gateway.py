@@ -106,6 +106,23 @@ def test_proxy_timeout_returns_gateway_timeout(monkeypatch):
     assert response.json()["detail"] == "Service alert timed out"
 
 
+def test_viewer_can_read_reports_but_not_commands_or_writes(monkeypatch):
+    stub_decode_token(monkeypatch, payload={"sub": "viewer", "role": "viewer"})
+    assert client.get("/api/reporting/reports", headers=auth_header()).status_code == 200
+    assert client.get("/api/alert/alerts", headers=auth_header()).status_code == 200
+    assert (
+        client.post("/api/reporting/reports/generate", headers=auth_header(), json={})
+        .status_code
+        == 403
+    )
+    assert client.get("/api/command-control/commands", headers=auth_header()).status_code == 403
+
+
+def test_field_operator_can_open_command_list(monkeypatch):
+    stub_decode_token(monkeypatch, payload={"sub": "op", "role": "field_operator"})
+    assert client.get("/api/command-control/commands", headers=auth_header()).status_code == 200
+
+
 def test_proxy_forbidden_for_insufficient_role(monkeypatch):
     api_gateway.settings.ZERO_TRUST_ENFORCED = True
     api_gateway.settings.ZERO_TRUST_ALLOWED_NETWORKS = ""
@@ -183,13 +200,17 @@ def test_kpi_cache_invalidate_endpoint():
 
 def test_proxy_blocks_oversized_body(monkeypatch):
     stub_decode_token(monkeypatch)
+    original = api_gateway.settings.API_SECURITY_MAX_BODY_BYTES
     api_gateway.settings.API_SECURITY_MAX_BODY_BYTES = 32
-    response = client.post(
-        "/api/alert/alerts",
-        headers={**auth_header(), "Content-Type": "application/json"},
-        content=b'{"message":"' + (b"x" * 100) + b'"}',
-    )
-    assert response.status_code == 413
+    try:
+        response = client.post(
+            "/api/alert/alerts",
+            headers={**auth_header(), "Content-Type": "application/json"},
+            content=b'{"message":"' + (b"x" * 100) + b'"}',
+        )
+        assert response.status_code == 413
+    finally:
+        api_gateway.settings.API_SECURITY_MAX_BODY_BYTES = original
 
 
 def test_proxy_blocks_too_many_query_params(monkeypatch):

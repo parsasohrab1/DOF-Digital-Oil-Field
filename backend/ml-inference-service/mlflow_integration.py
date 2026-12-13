@@ -20,10 +20,11 @@ from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
 
 try:
-    from prometheus_client import Gauge
+    from prometheus_client import REGISTRY, Gauge
 
     PROM_ENABLED = True
 except ImportError:  # pragma: no cover
+    REGISTRY = None  # type: ignore
     Gauge = None  # type: ignore
     PROM_ENABLED = False
 
@@ -70,11 +71,15 @@ def _get_model_gauge(metric_key: str) -> Optional[Gauge]:
     gauge_name = f"ml_model_{prom_key}"
 
     if gauge_name not in _MODEL_GAUGES:
-        _MODEL_GAUGES[gauge_name] = Gauge(
-            gauge_name,
-            f"ML model metric '{metric_key}'",
-            ["model"],
-        )
+        existing = getattr(REGISTRY, "_names_to_collectors", {}).get(gauge_name)
+        if existing is not None:
+            _MODEL_GAUGES[gauge_name] = existing
+        else:
+            _MODEL_GAUGES[gauge_name] = Gauge(
+                gauge_name,
+                f"ML model metric '{metric_key}'",
+                ["model"],
+            )
 
     return _MODEL_GAUGES[gauge_name]
 

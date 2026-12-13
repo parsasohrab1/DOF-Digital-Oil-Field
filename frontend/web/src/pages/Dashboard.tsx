@@ -160,7 +160,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="deh-stream">
-          جریان زنده: {transportLabelFa(transport)}
+          منبع دادهٔ این نما: شبیه‌سازی‌شده · جریان: {transportLabelFa(transport)}
           {autoPilotOn && <span className="ap-badge"> · اپراتور هوشمند</span>}
         </div>
       </header>

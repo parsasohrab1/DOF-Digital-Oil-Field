@@ -16,6 +16,7 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from shared.database import ensure_dev_tables, get_db
+from shared.dehloran_catalog import seed_dehloran_tags_if_enabled
 from shared.models import Tag
 from shared.config import settings
 from shared.logging_config import setup_logging
@@ -91,6 +92,7 @@ async def startup_event():
     """Initialize database on startup"""
     logger.info("Starting tag catalog service...")
     ensure_dev_tables()
+    seed_dehloran_tags_if_enabled()
     try:
         logger.info(
             "Tag catalog service ready. Ensure database migrations are applied."

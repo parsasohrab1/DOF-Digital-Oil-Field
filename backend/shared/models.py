@@ -14,7 +14,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
 )
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import foreign, relationship
 from datetime import datetime
 from .database import Base
 
@@ -73,8 +73,13 @@ class Tag(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    # Relationships
-    sensor_data = relationship("SensorData", back_populates="tag")
+    # Relationships. sensor_data has no database FK: readings live in
+    # TimescaleDB and tag metadata lives in PostgreSQL.
+    sensor_data = relationship(
+        "SensorData",
+        primaryjoin="Tag.tag_id==foreign(SensorData.tag_id)",
+        back_populates="tag",
+    )
     alerts = relationship("Alert", back_populates="tag")
 
 
@@ -85,14 +90,23 @@ class SensorData(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     timestamp = Column(DateTime, nullable=False, index=True)
-    tag_id = Column(String(100), ForeignKey("tags.tag_id"), nullable=False, index=True)
+    # Logical link to Tag.tag_id. Not a ForeignKey: the tag catalog and the
+    # time-series table are stored in different databases.
+    tag_id = Column(String(100), nullable=False, index=True)
     value = Column(Float, nullable=False)
     data_quality = Column(String(20), default="good")
+    # real | test | simulated. Separates field data from fixtures and demos.
+    data_origin = Column(String(20), nullable=False, default="real", server_default="real", index=True)
+    source = Column(String(100), nullable=True)
     anomaly_flag = Column(Boolean, default=False)
     anomaly_score = Column(Float, nullable=True)
 
     # Relationships
-    tag = relationship("Tag", back_populates="sensor_data")
+    tag = relationship(
+        "Tag",
+        primaryjoin="foreign(SensorData.tag_id)==Tag.tag_id",
+        back_populates="sensor_data",
+    )
 
     # Indexes for time-series queries
     __table_args__ = (Index("idx_sensor_data_timestamp_tag", "timestamp", "tag_id"),)

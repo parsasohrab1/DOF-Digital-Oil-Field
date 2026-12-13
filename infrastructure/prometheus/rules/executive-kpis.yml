@@ -20,7 +20,7 @@ groups:
           description: "Uptime ratio is {{ $value }}"
 
       - alert: KPIFalsePositiveRateHigh
-        expr: sum(rate(ogim_kpi_alert_false_positive_total[1h])) / sum(rate(ogim_kpi_alert_total[1h])) > 0.3
+        expr: (sum(rate(ogim_kpi_alert_false_positive_total[1h])) / sum(rate(ogim_kpi_alert_total[1h])) > 0.3) and (sum(rate(ogim_kpi_alert_total[1h])) > 0)
         for: 30m
         labels:
           severity: warning

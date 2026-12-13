@@ -4,100 +4,163 @@
   "title": "OGIM APM Overview",
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "10s",
   "tags": ["ogim", "apm"],
+  "time": { "from": "now-6h", "to": "now" },
   "panels": [
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Scrape status (up)",
+      "description": "1 means Prometheus reached /metrics. This panel stays populated when application counters have not been incremented yet.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "up{job=\"ogim-services\"}",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 }
+    },
     {
       "id": 1,
       "type": "timeseries",
       "title": "Request Rate by Service",
-      "datasource": "Prometheus",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "sum(rate(service_requests_total[5m])) by (service)",
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(rate(service_requests_total[5m])) by (service) or on() vector(0)",
           "legendFormat": "{{service}}"
         }
       ],
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 }
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 }
     },
     {
       "id": 2,
       "type": "timeseries",
       "title": "Error Rate by Service",
-      "datasource": "Prometheus",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "sum(rate(service_request_errors_total[5m])) by (service)",
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(rate(service_request_errors_total[5m])) by (service) or on() vector(0)",
           "legendFormat": "{{service}}"
         }
       ],
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 }
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 }
     },
     {
       "id": 3,
       "type": "timeseries",
       "title": "P95 Latency (API Gateway)",
-      "datasource": "Prometheus",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum(rate(service_request_latency_seconds_bucket{service=\"api-gateway\"}[5m])) by (le))",
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "histogram_quantile(0.95, sum(rate(service_request_latency_seconds_bucket{service=\"api-gateway\"}[5m])) by (le)) or on() vector(0)",
           "legendFormat": "p95"
         }
       ],
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 }
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 16 }
     },
     {
       "id": 4,
       "type": "timeseries",
       "title": "ML Inference Latency (p95)",
-      "datasource": "Prometheus",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum(rate(ml_inference_latency_seconds_bucket[5m])) by (le, model_type))",
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "(histogram_quantile(0.95, sum(rate(ml_inference_latency_seconds_bucket[5m])) by (le, model_type)) and sum(rate(ml_inference_requests_total[5m])) by (model_type) > 0) or on() vector(0)",
           "legendFormat": "{{model_type}}"
         }
       ],
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 }
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 16 }
     },
     {
       "id": 5,
       "type": "timeseries",
       "title": "ML Inference Error Rate",
-      "datasource": "Prometheus",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "sum(rate(ml_inference_errors_total[5m])) by (model_type) / sum(rate(ml_inference_requests_total[5m])) by (model_type)",
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "(sum(rate(ml_inference_errors_total[5m])) by (model_type) / sum(rate(ml_inference_requests_total[5m])) by (model_type) and sum(rate(ml_inference_requests_total[5m])) by (model_type) > 0) or on() vector(0)",
           "legendFormat": "{{model_type}}"
         }
       ],
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 }
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 16 }
     },
     {
       "id": 6,
       "type": "timeseries",
       "title": "P95 Latency by Service",
-      "datasource": "Prometheus",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum(rate(service_request_latency_seconds_bucket[5m])) by (le, service))",
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "histogram_quantile(0.95, sum(rate(service_request_latency_seconds_bucket[5m])) by (le, service)) or on() vector(0)",
           "legendFormat": "{{service}}"
         }
       ],
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 }
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 }
     },
     {
       "id": 7,
       "type": "timeseries",
       "title": "Data Ingestion Validation Failures",
-      "datasource": "Prometheus",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "sum(rate(ingest_validation_failure_total[5m])) by (source)",
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(rate(ingest_validation_failure_total[5m])) by (source) or on() vector(0)",
           "legendFormat": "{{source}}"
         }
       ],
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 }
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Ingested records by origin",
+      "description": "real, test, and simulated readings accepted by DIS.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(rate(ingest_records_by_origin_total[5m])) by (origin) or on() vector(0)",
+          "legendFormat": "{{origin}}"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Model accuracy",
+      "description": "Empty until a model evaluation records ml_model_accuracy. A missing sample is not a failed scrape.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "ml_model_accuracy",
+          "legendFormat": "{{model}}"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 }
     }
   ]
 }

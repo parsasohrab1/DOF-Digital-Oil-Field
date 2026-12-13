@@ -114,20 +114,70 @@ SERVICES = {
     "storage-optimization": settings.STORAGE_OPTIMIZATION_SERVICE_URL,
 }
 
+# Per-service (read roles, write roles). GET/HEAD/OPTIONS use the read set.
+# Mutations use the write set. Handlers still apply tighter checks (for
+# example command approval stays system_admin inside the service).
+_READ_ROLES_OPERATIONAL = {
+    "system_admin",
+    "data_engineer",
+    "field_operator",
+    "operator",
+    "viewer",
+}
+_READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 SERVICE_ROLE_REQUIREMENTS = {
-    "data-ingestion": {"system_admin", "data_engineer"},
-    "ml-inference": {"system_admin", "data_engineer", "field_operator"},
-    "alert": {"system_admin", "field_operator", "data_engineer"},
-    "reporting": {"system_admin", "data_engineer"},
-    "command-control": {"system_admin"},
-    "tag-catalog": {"system_admin", "data_engineer"},
-    "digital-twin": {"system_admin", "data_engineer"},
-    "edge-computing": {"system_admin", "data_engineer", "field_operator"},
-    "erp-integration": {"system_admin", "data_engineer"},
-    "dvr": {"system_admin", "data_engineer"},
-    "remote-operations": {"system_admin", "field_operator"},
-    "data-variables": {"system_admin", "data_engineer", "field_operator"},
-    "storage-optimization": {"system_admin", "data_engineer"},
+    "data-ingestion": (
+        {"system_admin", "data_engineer", "field_operator", "viewer"},
+        {"system_admin", "data_engineer"},
+    ),
+    "ml-inference": (
+        {"system_admin", "data_engineer", "field_operator", "viewer"},
+        {"system_admin", "data_engineer", "field_operator"},
+    ),
+    "alert": (
+        _READ_ROLES_OPERATIONAL,
+        {"system_admin", "field_operator", "data_engineer"},
+    ),
+    "reporting": (
+        {"system_admin", "data_engineer", "field_operator", "viewer"},
+        {"system_admin", "data_engineer"},
+    ),
+    "command-control": (
+        {"system_admin", "field_operator", "operator"},
+        {"system_admin", "field_operator", "operator"},
+    ),
+    "tag-catalog": (
+        _READ_ROLES_OPERATIONAL,
+        {"system_admin", "data_engineer"},
+    ),
+    "digital-twin": (
+        {"system_admin", "data_engineer", "field_operator", "viewer"},
+        {"system_admin", "data_engineer"},
+    ),
+    "edge-computing": (
+        {"system_admin", "data_engineer", "field_operator"},
+        {"system_admin", "data_engineer", "field_operator"},
+    ),
+    "erp-integration": (
+        {"system_admin", "data_engineer"},
+        {"system_admin", "data_engineer"},
+    ),
+    "dvr": (
+        {"system_admin", "data_engineer", "field_operator", "viewer"},
+        {"system_admin", "data_engineer"},
+    ),
+    "remote-operations": (
+        {"system_admin", "field_operator", "operator"},
+        {"system_admin", "field_operator", "operator"},
+    ),
+    "data-variables": (
+        {"system_admin", "data_engineer", "field_operator", "viewer"},
+        {"system_admin", "data_engineer"},
+    ),
+    "storage-optimization": (
+        {"system_admin", "data_engineer"},
+        {"system_admin", "data_engineer"},
+    ),
 }
 upstream_client: Optional[httpx.AsyncClient] = None
 response_cache = TTLResponseCache(
@@ -554,7 +604,9 @@ async def _fetch_realtime_snapshot() -> Dict[str, Any]:
         client = httpx.AsyncClient(timeout=timeout)
     try:
         sensor_res = await client.get(
-            f"{SERVICES['data-ingestion']}/sensor-data", params={"limit": 20}
+            f"{SERVICES['data-ingestion']}/sensor-data",
+            params={"limit": 20},
+            headers={"X-Internal-Token": settings.INTERNAL_SERVICE_TOKEN},
         )
         if sensor_res.is_success:
             sensor_records = sensor_res.json().get("records", [])
@@ -563,7 +615,9 @@ async def _fetch_realtime_snapshot() -> Dict[str, Any]:
 
     try:
         alert_res = await client.get(
-            f"{SERVICES['alert']}/alerts", params={"status": "open"}
+            f"{SERVICES['alert']}/alerts",
+            params={"status": "open"},
+            headers={"X-Internal-Token": settings.INTERNAL_SERVICE_TOKEN},
         )
         if alert_res.is_success:
             open_alerts = alert_res.json()
@@ -746,7 +800,14 @@ async def proxy_request(
     service_url = f"{protocol}://{base_url}"
     target_url = f"{service_url}/{path}"
 
-    required_roles = SERVICE_ROLE_REQUIREMENTS.get(service_name)
+    role_spec = SERVICE_ROLE_REQUIREMENTS.get(service_name)
+    if role_spec:
+        read_roles, write_roles = role_spec
+        required_roles = (
+            read_roles if request.method.upper() in _READ_METHODS else write_roles
+        )
+    else:
+        required_roles = None
     if required_roles:
         payload = request.state.user
         role = payload.get("role")

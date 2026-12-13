@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Area, AreaChart } from 'recharts'
 import { mlAPI } from '../api/services'
 import { DEHLORAN_WELLS } from '../data/dehloranField'
+import { loadSensorOptions, sensorTagId } from '../data/sensorIds'
 import {
   LSTM_MODEL_TYPES,
   getLocalLstmModels,
@@ -17,12 +18,18 @@ type ForecastResult = LocalForecastResult
 
 export default function LSTMForecast() {
   const queryClient = useQueryClient()
-  const [selectedSensor, setSelectedSensor] = useState<string>(`${DEHLORAN_WELLS[0].id}-فشار`)
+  const [selectedSensor, setSelectedSensor] = useState<string>(sensorTagId(DEHLORAN_WELLS[0].id, 'thp'))
   const [forecastSteps, setForecastSteps] = useState<number>(24)
   const [historicalData, setHistoricalData] = useState<string>('')
   const [trainingWell, setTrainingWell] = useState<string>(DEHLORAN_WELLS[0].id)
   const [trainingData, setTrainingData] = useState<string>('')
   const [modelType, setModelType] = useState<string>('stacked_lstm')
+
+  const { data: sensorOptions } = useQuery({
+    queryKey: ['tag-catalog-sensors'],
+    queryFn: loadSensorOptions,
+    staleTime: 60_000,
+  })
 
   const { data: modelsData } = useQuery({
     queryKey: ['lstm-models'],
@@ -200,10 +207,18 @@ export default function LSTMForecast() {
             <label>شناسهٔ حسگر</label>
             <input
               type="text"
+              list="sensor-catalog-ids"
               value={selectedSensor}
               onChange={(e) => setSelectedSensor(e.target.value)}
-              placeholder={`مثلاً ${DEHLORAN_WELLS[0].id}-فشار`}
+              placeholder={sensorTagId(DEHLORAN_WELLS[0].id, 'thp')}
             />
+            <datalist id="sensor-catalog-ids">
+              {(sensorOptions || []).map((option) => (
+                <option key={option.sensor_id} value={option.sensor_id}>
+                  {option.label}
+                </option>
+              ))}
+            </datalist>
           </div>
           <div className="form-group">
             <label>تعداد گام‌های پیش‌بینی</label>
