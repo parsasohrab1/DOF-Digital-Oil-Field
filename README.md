@@ -1,3 +1,62 @@
+# DOF – Digital Oil Field Monitoring & Production Intelligence
+
+Public repository for the DOF / SOGF digital oil-field monitoring platform (FastAPI/React services) plus a **maturity level 5** public-data validation package.
+
+> The historical SRS text remains below. For reproduction of the paper study, use `validation/`.
+
+## Maturity level 5 evidence
+
+**Claim:** maturity level 5: validated prototype for digital-oil-field production anomaly screening with conformal false-alarm control on real public NSTA UKCS PPRS field monthly streams, leave-one-field-out checks, external EIA jurisdictional crude production transfer, and monthly operational replay. Not plant SCADA deployment; not closed-loop control.
+
+**Mutex:** Datasets intentionally exclude Petrobras 3W, Equinor Volve, and Norwegian NOD/SODIR to avoid overlap with iLift / OGIM / declinecal sibling papers.
+
+### Data
+
+- **Primary:** NSTA UKCS PPRS field monthly production  
+  - URL: `https://open-data-ukcs-transition.hub.arcgis.com/api/download/v1/items/dd38204275a04618ab7ddd00f87224e3/csv?layers=0`  
+  - Licence: Open Government Licence v3.0 (UK public sector / NSTA open data)  
+  - SHA-256: `ddb1c35d3da397be323897c4d1cf4fce1897783699ec6a71370c6df3fbc7448d`  
+  - Downloaded (UTC): 2026-12-15T06:51:32Z  
+  - Used rows/units: 87063 rows / 322 reporting units
+- **External:** EIA monthly crude oil field production (PAD/state)  
+  - URL: `https://www.eia.gov/dnav/pet/xls/PET_CRD_CRPDN_ADC_MBBL_M.xls`  
+  - Licence: U.S. government work / public domain (EIA)  
+  - SHA-256: `b3abcc6738435fe62b439f2eb0a8fbab220a957862760e961fc84a02b700bc67`  
+  - Downloaded (UTC): 2026-12-15T06:51:32Z  
+  - Test rows/units: 13437 rows after local calibration split
+
+### How to reproduce
+
+```bash
+bash validation/run_maturity5.sh
+```
+
+Outputs: `validation/results.json`, `validation/figures/`, pytest under `validation/tests/`.
+
+### Results (executed run; not fabricated)
+
+| Protocol | Metric | Value |
+|----------|--------|------:|
+| Temporal hold-out (NSTA) | Conformal robust-z F1 | 0.4714 |
+| Temporal hold-out (NSTA) | Conformal robust-z ROC-AUC | 0.8294 |
+| Temporal hold-out (NSTA) | Empirical FPR on normals (α≈0.1) | 0.0923 |
+| Leave-one-field-out | Mean F1 ± std | 0.3587 ± 0.1338 |
+| Leave-one-field-out | Mean ROC-AUC | 0.8694 |
+| External EIA (local calibration) | F1 / ROC-AUC | 0.1085 / 0.7628 |
+| Operational monthly replay | Mean latency (ms) | 1.65 |
+| Operational monthly replay | Weak-positive capture | 0.7573 |
+
+Supervised Random Forest on the same temporal split is an upper-bound reference (F1=0.6156), not the deployment claim.
+
+### Limits
+
+- Weak labels are residual-derived proxies, not ground-truth field incidents.
+- EIA external streams are jurisdictional aggregates, not UKCS-like field sensors.
+- No claim of live SCADA integration, closed-loop well control, or operator deployment.
+- Conformal threshold controls score exceedances on calibration normals; coverage is empirical under weak labels.
+
+---
+
 # **Software Requirements Specification (SRS) - SOGF: Smartening Oil & Gas Fields**
 **Version:** 2.0 | **Date:** November 2025 | **Status:** FINAL
 

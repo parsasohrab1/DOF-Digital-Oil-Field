@@ -133,3 +133,8 @@ secrets/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Maturity-5 validation large downloads (re-fetch via validation/run_maturity5.sh)
+validation/data/raw/nsta_ukcs_pprs_field_production.csv
+validation/**/__pycache__/
+validation/.pytest_cache/
