@@ -1,0 +1,63 @@
+{
+  "product": "SOGF / DOF Digital Oil Field",
+  "keywords": [
+    "digital oilfield",
+    "smart oil field",
+    "production surveillance SCADA",
+    "predictive maintenance upstream",
+    "OPC UA oil and gas"
+  ],
+  "competitors": [
+    {
+      "name": "SLB / Delfi",
+      "notes": "Global digital oilfield / AI production platforms",
+      "feeds": [
+        "https://newsroom.slb.com/news?rss=1"
+      ],
+      "pages": [
+        "https://www.slb.com/products-and-services/delivering-digital"
+      ]
+    },
+    {
+      "name": "Halliburton Landmark",
+      "notes": "Subsurface / DecisionSpace family",
+      "feeds": [],
+      "pages": [
+        "https://www.halliburton.com/en/software"
+      ]
+    },
+    {
+      "name": "AVEVA PI System",
+      "notes": "Operational historian / APM",
+      "feeds": [
+        "https://www.aveva.com/en/newsmedia/rss/"
+      ],
+      "pages": [
+        "https://www.aveva.com/en/products/aveva-pi-system/"
+      ]
+    },
+    {
+      "name": "PUM / PEDC",
+      "notes": "Iran upstream management platform (Sepehr/Jufair)",
+      "feeds": [],
+      "pages": [
+        "https://www.pedc.ir/fa/pum",
+        "https://www.pedc.ir/fa/digital-technologies"
+      ]
+    }
+  ],
+  "tech_feeds": [
+    {
+      "name": "Apache Kafka releases",
+      "url": "https://kafka.apache.org/feed.xml"
+    },
+    {
+      "name": "FastAPI releases (GitHub Atom)",
+      "url": "https://github.com/tiangolo/fastapi/releases.atom"
+    },
+    {
+      "name": "Timescale blog",
+      "url": "https://www.timescale.com/blog/rss/"
+    }
+  ]
+}
