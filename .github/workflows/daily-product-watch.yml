@@ -1,0 +1,47 @@
+name: Daily Product Watch
+
+on:
+  schedule:
+    - cron: "0 5 * * *"  # 05:00 UTC daily
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  daily-watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install base Python tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-asyncio || true
+
+      - name: Run daily watch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python ops/daily-watch/scripts/run_daily_watch.py --outdir ops/daily-watch/reports
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-product-watch-report
+          path: |
+            ops/daily-watch/reports/
+            ops/daily-watch/maturity-scorecard.md
+          if-no-files-found: warn
