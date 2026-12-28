@@ -102,6 +102,21 @@ services:
       timeout: 10s
       retries: 5
 
+
+  # Kafka UI - visual inspection of brokers, topics, partitions and consumer groups.
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    container_name: ogim-kafka-ui
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DYNAMIC_CONFIG_ENABLED: "false"
+      KAFKA_CLUSTERS_0_NAME: dof-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+
   # Backend Services
   api-gateway:
     build:
