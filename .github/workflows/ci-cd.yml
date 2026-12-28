@@ -163,6 +163,12 @@ jobs:
           - command-control-service
           - tag-catalog-service
           - digital-twin-service
+          - dvr-service
+          - remote-operations-service
+          - data-variables-service
+          - storage-optimization-service
+          - edge-computing-service
+          - erp-integration-service
     
     steps:
     - name: Checkout code
@@ -188,7 +194,8 @@ jobs:
     - name: Build and push Docker image
       uses: docker/build-push-action@v4
       with:
-        context: ./backend/${{ matrix.service }}
+        context: ./backend
+        file: ./backend/${{ matrix.service }}/Dockerfile
         push: true
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
