@@ -495,42 +495,44 @@ async def get_threat_status():
 
 
 class RealtimeBroadcaster:
-    """Fan-out for pushed realtime events to every connected WebSocket client.
+    """Thread-safe fan-out for pushed events to connected WebSocket clients.
 
-    Replaces the previous design where the gateway itself polled
-    data-ingestion-service's REST endpoint once a second (a full poll
-    interval plus an HTTP round-trip of added latency, regardless of how
-    fresh the data actually was). Services now push new data here directly
-    (see POST /internal/realtime/publish) and every subscriber queue gets it
-    immediately.
+    Each subscriber queue belongs to the event loop that accepted its
+    WebSocket. HTTP publish requests may be served from another thread, so
+    queue writes must be marshalled onto the owning loop.
     """
 
     def __init__(self) -> None:
-        self._subscribers: set = set()
+        self._subscribers: Dict[asyncio.Queue, asyncio.AbstractEventLoop] = {}
 
     def subscribe(self) -> "asyncio.Queue":
         queue: asyncio.Queue = asyncio.Queue(maxsize=100)
-        self._subscribers.add(queue)
+        self._subscribers[queue] = asyncio.get_running_loop()
         return queue
 
     def unsubscribe(self, queue: "asyncio.Queue") -> None:
-        self._subscribers.discard(queue)
+        self._subscribers.pop(queue, None)
 
     def publish(self, payload: Dict[str, Any]) -> None:
-        for queue in list(self._subscribers):
-            try:
-                queue.put_nowait(payload)
-            except asyncio.QueueFull:
-                # Slow consumer: drop the oldest pending event rather than
-                # blocking the publisher or growing unbounded.
+        for queue, loop in list(self._subscribers.items()):
+            def enqueue(target: asyncio.Queue = queue) -> None:
+                if target.full():
+                    try:
+                        target.get_nowait()
+                    except asyncio.QueueEmpty:
+                        pass
                 try:
-                    queue.get_nowait()
-                except asyncio.QueueEmpty:
-                    pass
-                try:
-                    queue.put_nowait(payload)
+                    target.put_nowait(payload)
                 except asyncio.QueueFull:
                     pass
+
+            try:
+                if loop.is_running():
+                    loop.call_soon_threadsafe(enqueue)
+                else:
+                    self.unsubscribe(queue)
+            except RuntimeError:
+                self.unsubscribe(queue)
 
 
 realtime_broadcaster = RealtimeBroadcaster()
