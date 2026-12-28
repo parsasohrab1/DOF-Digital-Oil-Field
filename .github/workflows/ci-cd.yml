@@ -83,7 +83,7 @@ jobs:
 
       - name: Run tests with coverage
         working-directory: backend
-        run: pytest -q --cov=. --cov-report=xml:coverage.xml
+        run: pytest -q --cov-report=xml:coverage.xml
         env:
           SQLALCHEMY_DATABASE_URL: sqlite:///./ci.db
           REDIS_URL: redis://localhost:6379/0
