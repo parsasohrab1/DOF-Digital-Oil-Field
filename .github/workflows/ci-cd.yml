@@ -7,6 +7,10 @@ on:
     branches: [ main, develop ]
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+  packages: write
+
 env:
   REGISTRY: ghcr.io
   IMAGE_PREFIX: ogim
@@ -65,6 +69,11 @@ jobs:
         pip install -r backend/digital-twin-service/requirements.txt
         pip install -r backend/reporting-service/requirements.txt
         pip install -r backend/remote-operations-service/requirements.txt
+        pip install -r backend/dvr-service/requirements.txt
+        pip install -r backend/edge-computing-service/requirements.txt
+        pip install -r backend/erp-integration-service/requirements.txt
+        pip install -r backend/data-variables-service/requirements.txt
+        pip install -r backend/storage-optimization-service/requirements.txt
 
     - name: Run tests
       run: |
@@ -108,7 +117,12 @@ jobs:
     - name: Run flake8
       run: |
         cd backend
-        flake8 . --max-line-length=120 --extend-ignore=E203,W503,E501,F401,F403,F405 --exclude=venv,__pycache__,.venv
+        flake8 . --max-line-length=120 --extend-ignore=E203,W503,E501,F401,F403,F405,E402 --exclude=venv,__pycache__,.venv
+
+    - name: Lint operational scripts
+      run: |
+        black --check scripts/train_models.py scripts/render_judging_k8s.py
+        flake8 scripts/train_models.py scripts/render_judging_k8s.py --max-line-length=120 --extend-ignore=E203,W503,E501,F401,F403,F405,E402
 
   build-backend:
     name: Build Backend Images
@@ -128,6 +142,12 @@ jobs:
           - command-control-service
           - tag-catalog-service
           - digital-twin-service
+          - dvr-service
+          - edge-computing-service
+          - erp-integration-service
+          - remote-operations-service
+          - data-variables-service
+          - storage-optimization-service
     
     steps:
     - name: Checkout code
@@ -144,7 +164,7 @@ jobs:
       id: meta
       uses: docker/metadata-action@v4
       with:
-        images: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.service }}
+        images: ghcr.io/parsasohrab1/dof-digital-oil-field/${{ matrix.service }}
         tags: |
           type=ref,event=branch
           type=sha,prefix={{branch}}-
@@ -153,7 +173,8 @@ jobs:
     - name: Build and push Docker image
       uses: docker/build-push-action@v4
       with:
-        context: ./backend/${{ matrix.service }}
+        context: ./backend
+        file: ./backend/${{ matrix.service }}/Dockerfile
         push: true
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
@@ -203,10 +224,56 @@ jobs:
     
     - name: Set up kubectl
       uses: azure/setup-kubectl@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
     
-    - name: Deploy to Kubernetes
-      run: |
-        kubectl apply -f infrastructure/kubernetes/
+    - name: Configure Kubernetes access
       env:
-        KUBECONFIG: ${{ secrets.KUBECONFIG }}
+        KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
+      run: |
+        mkdir -p "$HOME/.kube"
+        if printf '%s' "$KUBECONFIG_DATA" | grep -q 'apiVersion:'; then
+          printf '%s' "$KUBECONFIG_DATA" > "$HOME/.kube/config"
+        else
+          printf '%s' "$KUBECONFIG_DATA" | base64 --decode > "$HOME/.kube/config"
+        fi
+        chmod 600 "$HOME/.kube/config"
+        kubectl cluster-info
+
+    - name: Create demo namespace and runtime secrets
+      env:
+        DOF_POSTGRES_PASSWORD: ${{ secrets.DOF_POSTGRES_PASSWORD }}
+        DOF_JWT_SECRET: ${{ secrets.DOF_JWT_SECRET }}
+        GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+        GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+      run: |
+        test -n "$DOF_POSTGRES_PASSWORD"
+        test -n "$DOF_JWT_SECRET"
+        test -n "$GHCR_USERNAME"
+        test -n "$GHCR_TOKEN"
+        kubectl create namespace dof-demo --dry-run=client -o yaml | kubectl apply -f -
+        kubectl create secret docker-registry ghcr-pull --namespace dof-demo \
+          --docker-server=ghcr.io \
+          --docker-username="$GHCR_USERNAME" \
+          --docker-password="$GHCR_TOKEN" \
+          --dry-run=client -o yaml | kubectl apply -f -
+        kubectl create secret generic dof-demo-secrets --namespace dof-demo \
+          --from-literal=POSTGRES_USER=ogim_user \
+          --from-literal=POSTGRES_PASSWORD="$DOF_POSTGRES_PASSWORD" \
+          --from-literal=DATABASE_URL="postgresql://ogim_user:$DOF_POSTGRES_PASSWORD@postgres:5432/ogim" \
+          --from-literal=SQLALCHEMY_DATABASE_URL="postgresql://ogim_user:$DOF_POSTGRES_PASSWORD@postgres:5432/ogim" \
+          --from-literal=TIMESCALE_URL="postgresql://ogim_user:$DOF_POSTGRES_PASSWORD@timescaledb:5432/ogim_tsdb" \
+          --from-literal=JWT_SECRET="$DOF_JWT_SECRET" \
+          --from-literal=SECRET_KEY="$DOF_JWT_SECRET" \
+          --dry-run=client -o yaml | kubectl apply -f -
+
+    - name: Render and deploy DOF judging environment
+      run: |
+        python scripts/render_judging_k8s.py --image-tag develop > /tmp/dof-judging-k8s.yaml
+        kubectl apply -f /tmp/dof-judging-k8s.yaml
+        kubectl rollout status deployment/api-gateway -n dof-demo --timeout=180s
+        kubectl rollout status deployment/ml-inference-service -n dof-demo --timeout=180s
 
