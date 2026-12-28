@@ -1,0 +1,27 @@
+{
+  "nsta_rows": 87063,
+  "nsta_units": 322,
+  "nsta_positive_rate": 0.06736501154336515,
+  "nsta_period_min": 197506,
+  "nsta_period_max": 202609,
+  "eia_rows": 22197,
+  "eia_units": 41,
+  "eia_positive_rate": 0.00792899941433527,
+  "eia_period_min": 198101,
+  "eia_period_max": 202609,
+  "feature_cols": [
+    "oil_m3",
+    "gas_ksm3",
+    "water_m3",
+    "flare_ksm3",
+    "water_cut",
+    "gor_proxy",
+    "robust_z_oil",
+    "oil_lag1",
+    "oil_roll12"
+  ],
+  "label_helper_cols": [
+    "oil_mom",
+    "gas_mom"
+  ]
+}

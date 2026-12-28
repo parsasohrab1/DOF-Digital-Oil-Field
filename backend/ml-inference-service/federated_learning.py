@@ -209,9 +209,7 @@ def predict_linear_weights(
 ) -> np.ndarray:
     """Apply a FedAvg weight vector. Positive decision-function means class 1."""
     if len(weights) != WEIGHT_DIM:
-        raise ValueError(
-            f"weights must have length {WEIGHT_DIM} (got {len(weights)})."
-        )
+        raise ValueError(f"weights must have length {WEIGHT_DIM} (got {len(weights)}).")
     design = scale_feature_matrix(samples)
     scores = design @ np.asarray(weights[:-1], dtype=float) + float(weights[-1])
     return (scores >= 0.0).astype(int)

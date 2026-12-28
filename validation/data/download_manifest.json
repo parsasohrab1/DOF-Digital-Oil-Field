@@ -1,0 +1,26 @@
+{
+  "nsta_pprs": {
+    "filename": "nsta_ukcs_pprs_field_production.csv",
+    "url": "https://open-data-ukcs-transition.hub.arcgis.com/api/download/v1/items/dd38204275a04618ab7ddd00f87224e3/csv?layers=0",
+    "licence": "Open Government Licence v3.0 (UK public sector / NSTA open data)",
+    "publisher": "North Sea Transition Authority (NSTA)",
+    "role": "primary",
+    "description": "UKCS hydrocarbon field production reports (PPRS) monthly points",
+    "path": "data/raw/nsta_ukcs_pprs_field_production.csv",
+    "bytes": 40503737,
+    "sha256": "ddb1c35d3da397be323897c4d1cf4fce1897783699ec6a71370c6df3fbc7448d",
+    "downloaded_at_utc": "2026-12-15T06:51:32Z"
+  },
+  "eia_crude": {
+    "filename": "eia_pet_crd_crpdn_adc_mbbl_m.xls",
+    "url": "https://www.eia.gov/dnav/pet/xls/PET_CRD_CRPDN_ADC_MBBL_M.xls",
+    "licence": "U.S. government work / public domain (EIA)",
+    "publisher": "U.S. Energy Information Administration",
+    "role": "external",
+    "description": "Monthly crude oil field production by PAD / state (thousand barrels)",
+    "path": "data/raw/eia_pet_crd_crpdn_adc_mbbl_m.xls",
+    "bytes": 226304,
+    "sha256": "b3abcc6738435fe62b439f2eb0a8fbab220a957862760e961fc84a02b700bc67",
+    "downloaded_at_utc": "2026-12-15T06:51:32Z"
+  }
+}

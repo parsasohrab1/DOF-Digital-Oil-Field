@@ -6,8 +6,8 @@
 
 | محیط | آدرس | توضیحات |
 |------|------|---------|
-| Development | http://localhost:3000 | Vite Dev Server (پورت پیش‌فرض) |
-| Development (Vite) | http://localhost:5173 | Vite Dev Server (پورت جایگزین) |
+| Development | http://localhost:5173 | Vite Dev Server (پورت پیش‌فرض) |
+| Offline Development | http://localhost:3000 | Vite offline mode |
 | Production | http://localhost:3000 | Build شده |
 
 ## 🔌 Backend Services
@@ -35,6 +35,10 @@
 | **Digital Twin** | 8008 | http://localhost:8008 | http://localhost:8008/health | شبیه‌سازی و 3D BIM |
 | **Edge Computing** | 8009 | http://localhost:8009 | http://localhost:8009/health | پردازش لبه |
 | **ERP Integration** | 8010 | http://localhost:8010 | http://localhost:8010/health | یکپارچگی ERP |
+| **DVR** | 8011 | http://localhost:8011 | http://localhost:8011/health | سرویس DVR |
+| **Remote Operations** | 8012 | http://localhost:8012 | http://localhost:8012/health | عملیات از راه دور |
+| **Data Variables** | 8013 | http://localhost:8013 | http://localhost:8013/health | متغیرهای داده |
+| **Storage Optimization** | 8014 | http://localhost:8014 | http://localhost:8014/health | بهینه‌سازی ذخیره‌سازی |
 
 ## 🗄️ Infrastructure Services
 
@@ -44,7 +48,18 @@
 | **TimescaleDB** | 5433 | localhost:5433 | دیتابیس سری زمانی (ogim_tsdb) |
 | **Redis** | 6379 | localhost:6379 | Cache و Session Management |
 | **Kafka** | 9092 | localhost:9092 | Message Broker |
+| **Kafka UI** | 8081 | http://localhost:8081 | رابط گرافیکی Broker، Topic و Consumer Group |
 | **Zookeeper** | 2181 | localhost:2181 | Kafka Coordination |
+
+## 📈 Observability & Telemetry
+
+| سرویس | پورت میزبان | آدرس |
+|-------|-------------|------|
+| Prometheus | 9090 | http://localhost:9090 |
+| Grafana | 3001 | http://localhost:3001 |
+| Tempo | 3200 | http://localhost:3200 |
+| OpenTelemetry OTLP gRPC | 4317 | localhost:4317 |
+| OpenTelemetry OTLP HTTP | 4318 | http://localhost:4318 |
 
 ## 📡 API Endpoints
 

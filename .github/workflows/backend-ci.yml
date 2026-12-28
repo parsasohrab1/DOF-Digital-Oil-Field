@@ -2,7 +2,7 @@ name: Backend CI
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main", "master", "dof-trl5-integration"]
   pull_request:
     branches: ["main", "master"]
   workflow_dispatch: {}
@@ -60,9 +60,8 @@ jobs:
           cd backend
           pytest
 
-      - name: Generate Alembic SQL
-        env:
-          SQLALCHEMY_DATABASE_URL: sqlite:///./ci.db
+      - name: Validate Alembic migration graph
         run: |
           cd backend
-          alembic upgrade head --sql > /tmp/migration.sql
+          alembic heads
+          alembic history

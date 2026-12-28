@@ -108,19 +108,28 @@ def test_proxy_timeout_returns_gateway_timeout(monkeypatch):
 
 def test_viewer_can_read_reports_but_not_commands_or_writes(monkeypatch):
     stub_decode_token(monkeypatch, payload={"sub": "viewer", "role": "viewer"})
-    assert client.get("/api/reporting/reports", headers=auth_header()).status_code == 200
+    assert (
+        client.get("/api/reporting/reports", headers=auth_header()).status_code == 200
+    )
     assert client.get("/api/alert/alerts", headers=auth_header()).status_code == 200
     assert (
-        client.post("/api/reporting/reports/generate", headers=auth_header(), json={})
-        .status_code
+        client.post(
+            "/api/reporting/reports/generate", headers=auth_header(), json={}
+        ).status_code
         == 403
     )
-    assert client.get("/api/command-control/commands", headers=auth_header()).status_code == 403
+    assert (
+        client.get("/api/command-control/commands", headers=auth_header()).status_code
+        == 403
+    )
 
 
 def test_field_operator_can_open_command_list(monkeypatch):
     stub_decode_token(monkeypatch, payload={"sub": "op", "role": "field_operator"})
-    assert client.get("/api/command-control/commands", headers=auth_header()).status_code == 200
+    assert (
+        client.get("/api/command-control/commands", headers=auth_header()).status_code
+        == 200
+    )
 
 
 def test_proxy_forbidden_for_insufficient_role(monkeypatch):

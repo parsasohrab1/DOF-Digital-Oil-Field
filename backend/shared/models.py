@@ -96,7 +96,9 @@ class SensorData(Base):
     value = Column(Float, nullable=False)
     data_quality = Column(String(20), default="good")
     # real | test | simulated. Separates field data from fixtures and demos.
-    data_origin = Column(String(20), nullable=False, default="real", server_default="real", index=True)
+    data_origin = Column(
+        String(20), nullable=False, default="real", server_default="real", index=True
+    )
     source = Column(String(100), nullable=True)
     anomaly_flag = Column(Boolean, default=False)
     anomaly_score = Column(Float, nullable=True)

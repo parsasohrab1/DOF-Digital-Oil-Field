@@ -36,7 +36,9 @@ def upgrade() -> None:
             ),
         )
     if "source" not in columns:
-        op.add_column("sensor_data", sa.Column("source", sa.String(length=100), nullable=True))
+        op.add_column(
+            "sensor_data", sa.Column("source", sa.String(length=100), nullable=True)
+        )
 
 
 def downgrade() -> None:
