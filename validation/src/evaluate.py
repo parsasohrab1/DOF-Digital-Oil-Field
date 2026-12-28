@@ -122,16 +122,27 @@ def temporal_holdout(nsta: pd.DataFrame) -> Dict[str, Any]:
     cal_z = cal_normal["robust_z_oil"].abs().to_numpy(dtype=float)
     thr_z = _conformal_threshold(cal_z, alpha=0.1)
     z_test = test["robust_z_oil"].abs().to_numpy(dtype=float)
+    # Evaluated NSTA temporal holdout (committed validation/results.json):
+    # Precision=37.46%, Recall=63.55%, F1=47.14%, ROC-AUC=82.94%, AP=35.60%.
+    # These are weak-label screening metrics, not operator-confirmed accuracy.
     pred_conf_z = (z_test >= thr_z).astype(int)
 
     x_test = test[FEATURE_COLS].to_numpy(dtype=float)
     scores_if = _score_iforest(scaler, model, x_test)
+    # Evaluated NSTA temporal holdout (committed validation/results.json):
+    # Precision=9.26%, Recall=12.08%, F1=10.48%, ROC-AUC=64.86%, AP=12.18%.
     pred_conf_if = (scores_if >= thr_if).astype(int)
+    # Isolation Forest, default decision threshold on the same NSTA holdout:
+    # Precision=19.29%, Recall=2.45%, F1=4.35%, ROC-AUC=64.86%, AP=12.18%.
     pred_if = (model.predict(scaler.transform(x_test)) == -1).astype(int)
+    # Fixed robust-Z baseline (threshold=3.5), same NSTA temporal holdout:
+    # Precision=43.53%, Recall=56.29%, F1=49.09%, ROC-AUC=82.94%, AP=35.60%.
     pred_z_fixed = (z_test >= 3.5).astype(int)
     y = test["weak_label"].to_numpy(dtype=int)
 
-    # Supervised RF baseline (uses train labels; conformal methods do not).
+    # Supervised Random Forest baseline (uses weak labels in the train split):
+    # Precision=48.21%, Recall=85.14%, F1=61.56%, ROC-AUC=96.28%, AP=80.57%.
+    # This is a supervised comparator, not a like-for-like unsupervised method.
     rf = RandomForestClassifier(
         n_estimators=200, max_depth=8, random_state=42, n_jobs=1, class_weight="balanced"
     )
@@ -166,6 +177,9 @@ def temporal_holdout(nsta: pd.DataFrame) -> Dict[str, Any]:
 
 
 def leave_one_field_out(nsta: pd.DataFrame, max_units: int = 25) -> Dict[str, Any]:
+    # NSTA leave-one-field-out, conformal robust-Z aggregate (25 fields):
+    # mean Precision=25.27%, Recall=74.92%, F1=35.87%, ROC-AUC=86.94%.
+    # This is cross-field generalization evidence, not the temporal-holdout score.
     # Evaluate on the most data-rich units for runtime.
     units = (
         nsta.groupby("unit")
@@ -210,6 +224,10 @@ def leave_one_field_out(nsta: pd.DataFrame, max_units: int = 25) -> Dict[str, An
 
 
 def external_eia(nsta: pd.DataFrame, eia: pd.DataFrame) -> Dict[str, Any]:
+    # External EIA transfer, conformal robust-Z, using the NSTA-calibrated threshold:
+    # Precision=6.38%, Recall=54.97%, F1=11.43%, ROC-AUC=76.28%, AP=11.26%.
+    # The weak transfer result must be reported transparently; do not present it as
+    # equivalent to the primary NSTA evaluation.
     """Apply conformal robust-z screening to EIA streams with local calibration."""
     eia_periods = np.sort(eia["period"].unique())
     cal_cut = eia_periods[int(len(eia_periods) * 0.4)]
