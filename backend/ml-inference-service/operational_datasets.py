@@ -273,7 +273,9 @@ def _seed(name: str) -> int:
     return zlib.crc32(name.encode("utf-8")) & 0x7FFFFFFF
 
 
-def _assign_splits(n: int, rng: np.random.Generator, train: float = 0.6, val: float = 0.2) -> np.ndarray:
+def _assign_splits(
+    n: int, rng: np.random.Generator, train: float = 0.6, val: float = 0.2
+) -> np.ndarray:
     order = np.arange(n)
     rng.shuffle(order)
     n_train = int(n * train)
@@ -292,10 +294,14 @@ def _sample_box(
     columns: Sequence[str],
 ) -> pd.DataFrame:
     rng = np.random.default_rng(_seed(scenario))
-    data = {column: rng.uniform(box[column][0], box[column][1], n) for column in columns}
+    data = {
+        column: rng.uniform(box[column][0], box[column][1], n) for column in columns
+    }
     frame = pd.DataFrame(data)
     frame.insert(0, "scenario", scenario)
-    frame["split"] = _assign_splits(n, np.random.default_rng(_seed(scenario + ":split")))
+    frame["split"] = _assign_splits(
+        n, np.random.default_rng(_seed(scenario + ":split"))
+    )
     return frame
 
 
@@ -352,12 +358,16 @@ def _rul_from_features(frame: pd.DataFrame, equipment_type: str) -> np.ndarray:
     )
     if equipment_type == "pump":
         rul = rul - 35.0 * np.maximum(0.0, 80.0 - frame["efficiency"].to_numpy())
-        rul = rul - 12.0 * np.maximum(0.0, frame["bearing_temperature"].to_numpy() - 70.0)
+        rul = rul - 12.0 * np.maximum(
+            0.0, frame["bearing_temperature"].to_numpy() - 70.0
+        )
     elif equipment_type == "valve":
         rul = rul - 500.0 * frame["leak_rate"].to_numpy()
         rul = rul - 8.0 * np.abs(frame["actuator_pressure"].to_numpy() - 80.0)
     elif equipment_type == "compressor":
-        rul = rul - 22.0 * np.maximum(0.0, frame["discharge_temperature"].to_numpy() - 90.0)
+        rul = rul - 22.0 * np.maximum(
+            0.0, frame["discharge_temperature"].to_numpy() - 90.0
+        )
         rul = rul - 40.0 * np.maximum(0.0, 60.0 - frame["oil_level"].to_numpy())
         rul = rul - 200.0 * np.abs(frame["compression_ratio"].to_numpy() - 2.5)
     elif equipment_type == "wellhead":
@@ -409,28 +419,92 @@ _RUL_SCENARIOS: Dict[str, Dict[str, Tuple[float, float]]] = {
 
 _RUL_EQUIPMENT_BOXES: Dict[str, Dict[str, Dict[str, Tuple[float, float]]]] = {
     "pump": {
-        "early_life": {"pump_speed": (1400, 1800), "efficiency": (76, 90), "bearing_temperature": (45, 68)},
-        "steady_midlife": {"pump_speed": (1500, 2000), "efficiency": (68, 82), "bearing_temperature": (60, 80)},
-        "accelerated_wear": {"pump_speed": (1700, 2400), "efficiency": (42, 62), "bearing_temperature": (90, 115)},
-        "post_maintenance": {"pump_speed": (1400, 1850), "efficiency": (78, 92), "bearing_temperature": (48, 70)},
+        "early_life": {
+            "pump_speed": (1400, 1800),
+            "efficiency": (76, 90),
+            "bearing_temperature": (45, 68),
+        },
+        "steady_midlife": {
+            "pump_speed": (1500, 2000),
+            "efficiency": (68, 82),
+            "bearing_temperature": (60, 80),
+        },
+        "accelerated_wear": {
+            "pump_speed": (1700, 2400),
+            "efficiency": (42, 62),
+            "bearing_temperature": (90, 115),
+        },
+        "post_maintenance": {
+            "pump_speed": (1400, 1850),
+            "efficiency": (78, 92),
+            "bearing_temperature": (48, 70),
+        },
     },
     "valve": {
-        "early_life": {"valve_position": (40, 70), "actuator_pressure": (70, 90), "leak_rate": (0.0, 0.2)},
-        "steady_midlife": {"valve_position": (30, 80), "actuator_pressure": (65, 100), "leak_rate": (0.2, 0.8)},
-        "accelerated_wear": {"valve_position": (10, 90), "actuator_pressure": (40, 120), "leak_rate": (1.5, 4.0)},
-        "post_maintenance": {"valve_position": (40, 70), "actuator_pressure": (75, 90), "leak_rate": (0.0, 0.3)},
+        "early_life": {
+            "valve_position": (40, 70),
+            "actuator_pressure": (70, 90),
+            "leak_rate": (0.0, 0.2),
+        },
+        "steady_midlife": {
+            "valve_position": (30, 80),
+            "actuator_pressure": (65, 100),
+            "leak_rate": (0.2, 0.8),
+        },
+        "accelerated_wear": {
+            "valve_position": (10, 90),
+            "actuator_pressure": (40, 120),
+            "leak_rate": (1.5, 4.0),
+        },
+        "post_maintenance": {
+            "valve_position": (40, 70),
+            "actuator_pressure": (75, 90),
+            "leak_rate": (0.0, 0.3),
+        },
     },
     "compressor": {
-        "early_life": {"compression_ratio": (2.2, 2.8), "discharge_temperature": (70, 90), "oil_level": (70, 95)},
-        "steady_midlife": {"compression_ratio": (2.3, 3.1), "discharge_temperature": (85, 110), "oil_level": (55, 80)},
-        "accelerated_wear": {"compression_ratio": (3.4, 4.4), "discharge_temperature": (120, 160), "oil_level": (20, 40)},
-        "post_maintenance": {"compression_ratio": (2.2, 2.7), "discharge_temperature": (72, 92), "oil_level": (75, 98)},
+        "early_life": {
+            "compression_ratio": (2.2, 2.8),
+            "discharge_temperature": (70, 90),
+            "oil_level": (70, 95),
+        },
+        "steady_midlife": {
+            "compression_ratio": (2.3, 3.1),
+            "discharge_temperature": (85, 110),
+            "oil_level": (55, 80),
+        },
+        "accelerated_wear": {
+            "compression_ratio": (3.4, 4.4),
+            "discharge_temperature": (120, 160),
+            "oil_level": (20, 40),
+        },
+        "post_maintenance": {
+            "compression_ratio": (2.2, 2.7),
+            "discharge_temperature": (72, 92),
+            "oil_level": (75, 98),
+        },
     },
     "wellhead": {
-        "early_life": {"well_pressure": (2200, 3000), "production_rate": (1000, 1600), "choke_position": (40, 60)},
-        "steady_midlife": {"well_pressure": (1800, 2600), "production_rate": (700, 1200), "choke_position": (35, 70)},
-        "accelerated_wear": {"well_pressure": (1200, 2000), "production_rate": (200, 600), "choke_position": (10, 30)},
-        "post_maintenance": {"well_pressure": (2000, 2800), "production_rate": (900, 1500), "choke_position": (45, 60)},
+        "early_life": {
+            "well_pressure": (2200, 3000),
+            "production_rate": (1000, 1600),
+            "choke_position": (40, 60),
+        },
+        "steady_midlife": {
+            "well_pressure": (1800, 2600),
+            "production_rate": (700, 1200),
+            "choke_position": (35, 70),
+        },
+        "accelerated_wear": {
+            "well_pressure": (1200, 2000),
+            "production_rate": (200, 600),
+            "choke_position": (10, 30),
+        },
+        "post_maintenance": {
+            "well_pressure": (2000, 2800),
+            "production_rate": (900, 1500),
+            "choke_position": (45, 60),
+        },
     },
 }
 
@@ -443,7 +517,9 @@ def build_rul_frame(equipment_type: str, n_per_scenario: int = 160) -> pd.DataFr
         box.update(_RUL_EQUIPMENT_BOXES[equipment_type][scenario])
         # Integer-valued counters are sampled as continuous then rounded so the
         # published feature contract stays numeric.
-        frame = _sample_box(f"{equipment_type}:{scenario}", box, n_per_scenario, columns)
+        frame = _sample_box(
+            f"{equipment_type}:{scenario}", box, n_per_scenario, columns
+        )
         frame["scenario"] = scenario
         frame["equipment_type"] = equipment_type
         for column in ("maintenance_count", "failure_count"):
@@ -458,12 +534,15 @@ def _pressure_series(well_name: str, n_hours: int = 24 * 45) -> np.ndarray:
     rng = np.random.default_rng(_seed(f"series:{well_name}"))
     diurnal = np.sin(2.0 * np.pi * t / 24.0)
     if well_name == "PROD-001":
-        values = 2400.0 - 0.08 * t + 70.0 * diurnal + 25.0 * np.sin(2.0 * np.pi * t / 168.0)
+        values = (
+            2400.0 - 0.08 * t + 70.0 * diurnal + 25.0 * np.sin(2.0 * np.pi * t / 168.0)
+        )
         noise = 5.0
     elif well_name == "PROD-002":
         values = 1800.0 + 220.0 * (1.0 - np.exp(-t / 400.0)) + 40.0 * diurnal
         noise = 6.0
     elif well_name == "DEV-001":
+
         def _step(center: float) -> np.ndarray:
             return 1.0 / (1.0 + np.exp(-(t - center) / 18.0))
 
@@ -513,9 +592,21 @@ _FEDERATED_WELLS: Dict[str, Dict[str, Tuple[float, float]]] = {
 # Shared across wells on purpose: a federated model only transfers if the
 # label is a function of features that mean the same thing on every node.
 _FEDERATED_SCENARIOS: Dict[str, Dict[str, Tuple[float, float]]] = {
-    "normal_operation": {"temperature": (60, 85), "vibration": (1.0, 4.0), "label": (0, 0)},
-    "bearing_alarm": {"temperature": (70, 95), "vibration": (11.0, 18.0), "label": (1, 1)},
-    "thermal_excursion": {"temperature": (115, 145), "vibration": (1.5, 4.5), "label": (1, 1)},
+    "normal_operation": {
+        "temperature": (60, 85),
+        "vibration": (1.0, 4.0),
+        "label": (0, 0),
+    },
+    "bearing_alarm": {
+        "temperature": (70, 95),
+        "vibration": (11.0, 18.0),
+        "label": (1, 1),
+    },
+    "thermal_excursion": {
+        "temperature": (115, 145),
+        "vibration": (1.5, 4.5),
+        "label": (1, 1),
+    },
 }
 
 
@@ -539,7 +630,9 @@ def build_federated_frame(n_per_scenario: int = 160) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
-def iter_dataset_frames(n_per_scenario: int = 160) -> Iterable[Tuple[str, pd.DataFrame]]:
+def iter_dataset_frames(
+    n_per_scenario: int = 160,
+) -> Iterable[Tuple[str, pd.DataFrame]]:
     yield "anomaly_detection", build_anomaly_frame(n_per_scenario)
     yield "failure_prediction", build_failure_frame(n_per_scenario)
     for equipment_type in RUL_EXTRA_FEATURES:

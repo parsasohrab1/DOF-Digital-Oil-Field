@@ -174,7 +174,9 @@ class MLflowModelManager:
                 scaler = fitted["scaler"]
                 train_accuracy = float(fitted["test_metrics"]["accuracy"])
                 f1 = float(fitted["test_metrics"]["f1"])
-                self.feature_orders["failure_prediction"] = list(fitted["feature_names"])
+                self.feature_orders["failure_prediction"] = list(
+                    fitted["feature_names"]
+                )
                 self.feature_fills["failure_prediction"] = dict(fitted["fill_values"])
                 self._write_feature_contract(
                     "failure_prediction",
@@ -849,9 +851,7 @@ class MLflowModelManager:
         )
         if order:
             fills = self.feature_fills.get(model_key, {})
-            values = [
-                float(features.get(name, fills.get(name, 0.0))) for name in order
-            ]
+            values = [float(features.get(name, fills.get(name, 0.0))) for name in order]
             return np.array([values], dtype=float)
 
         from operational_datasets import ANOMALY_FEATURES, FAILURE_FEATURES
@@ -861,7 +861,9 @@ class MLflowModelManager:
             "failure_prediction": FAILURE_FEATURES,
         }.get(model_key, [])
         if canonical and all(name in features for name in canonical):
-            return np.array([[float(features[name]) for name in canonical]], dtype=float)
+            return np.array(
+                [[float(features[name]) for name in canonical]], dtype=float
+            )
         return np.array([list(features.values())], dtype=float)
 
     def _log_model_metrics(self, model_name: str, **metrics: float):

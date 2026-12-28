@@ -957,9 +957,14 @@ async def pipeline_status(
         "connectors": {
             "opcua": {
                 "configured": bool(settings.OPCUA_SERVER_URL),
-                "connected": bool(opcua_client and getattr(opcua_client, "connected", False)),
+                "connected": bool(
+                    opcua_client and getattr(opcua_client, "connected", False)
+                ),
             },
-            "mqtt": {"enabled": bool(settings.MQTT_ENABLED), "connected": mqtt_client is not None},
+            "mqtt": {
+                "enabled": bool(settings.MQTT_ENABLED),
+                "connected": mqtt_client is not None,
+            },
             "lorawan": {
                 "enabled": bool(settings.LORAWAN_ENABLED),
                 "connected": lorawan_client is not None,

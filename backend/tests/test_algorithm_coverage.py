@@ -43,8 +43,14 @@ def test_datasets_carry_labels_and_the_algorithm_inputs():
     assert set(failure["failure"].unique()) == {0, 1}
     # A failure label has to move with the sensors, not with a single cutoff
     # on an unnamed column.
-    assert failure.loc[failure["scenario"] == "healthy_high_rate", "failure"].eq(0).all()
-    assert failure.loc[failure["scenario"] == "bearing_wear_imminent", "failure"].eq(1).all()
+    assert (
+        failure.loc[failure["scenario"] == "healthy_high_rate", "failure"].eq(0).all()
+    )
+    assert (
+        failure.loc[failure["scenario"] == "bearing_wear_imminent", "failure"]
+        .eq(1)
+        .all()
+    )
 
 
 def test_product_scenario_coverage_clears_80_percent():
