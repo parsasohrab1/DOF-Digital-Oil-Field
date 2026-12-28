@@ -2,14 +2,22 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, dof-trl5-integration ]
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main, develop, dof-trl5-integration ]
   workflow_dispatch: {}
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: dof-ci-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_PREFIX: ogim
+  IMAGE_PREFIX: dof
 
 jobs:
   test:
