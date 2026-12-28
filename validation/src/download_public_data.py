@@ -68,18 +68,46 @@ def download(url: str, destination: Path) -> None:
 def main() -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     downloaded_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Reuse a checked-in/cache copy only when it matches the previously
+    # recorded SHA-256. This keeps CI reproducible when a public publisher
+    # rate-limits or blocks automated downloads (for example EIA HTTP 403),
+    # without substituting synthetic or unverified data.
+    try:
+        previous_manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        previous_manifest = {}
+
     entries = {}
     for key, meta in SOURCES.items():
         path = RAW / meta["filename"]
-        print(f"downloading {key} -> {path}")
-        download(meta["url"], path)
+        previous = previous_manifest.get(key, {})
+        expected_digest = previous.get("sha256")
+        reused = False
+
+        if path.is_file() and expected_digest:
+            actual_digest = sha256_file(path)
+            if actual_digest == expected_digest:
+                reused = True
+                print(f"reusing verified {key} -> {path}")
+            else:
+                print(f"cached {key} checksum mismatch; downloading a fresh copy")
+
+        if not reused:
+            print(f"downloading {key} -> {path}")
+            download(meta["url"], path)
+
         digest = sha256_file(path)
+        if reused and digest != expected_digest:
+            raise RuntimeError(f"Cached dataset checksum changed for {key}")
+
         entries[key] = {
             **meta,
             "path": str(path.relative_to(ROOT)).replace("\\", "/"),
             "bytes": path.stat().st_size,
             "sha256": digest,
-            "downloaded_at_utc": downloaded_at,
+            "downloaded_at_utc": (
+                previous.get("downloaded_at_utc", downloaded_at) if reused else downloaded_at
+            ),
         }
         print(f"  bytes={path.stat().st_size} sha256={digest}")
     MANIFEST.write_text(json.dumps(entries, indent=2), encoding="utf-8")
