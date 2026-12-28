@@ -118,9 +118,36 @@ jobs:
         cd backend
         flake8 . --max-line-length=120 --extend-ignore=E203,W503,E501,F401,F403,F405 --exclude=venv,__pycache__,.venv
 
+  trl5-public-data-validation:
+    name: TRL5 Public Data Validation
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+        cache-dependency-path: validation/requirements.txt
+
+    - name: Run reproducible public-data validation
+      run: bash validation/run_maturity5.sh
+
+    - name: Upload TRL5 evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: dof-trl5-validation-evidence
+        path: |
+          validation/results.json
+          validation/figures/**
+        if-no-files-found: warn
+
   build-backend:
     name: Build Backend Images
-    needs: [test, lint]
+    needs: [test, lint, trl5-public-data-validation]
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
     
