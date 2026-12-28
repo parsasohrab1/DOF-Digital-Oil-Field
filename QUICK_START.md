@@ -22,7 +22,7 @@ npm run dev
 
 ### 3. دسترسی به داشبورد
 
-- **Frontend**: http://localhost:3000
+- **Frontend**: http://127.0.0.1:43817
 - **API Gateway**: http://localhost:8000
 - **API Docs**: http://localhost:8000/docs
 
@@ -36,8 +36,8 @@ npm run dev
 ## 📍 آدرس‌های مهم
 
 ### Frontend
-- **Development**: http://localhost:3000
-- **Production**: http://localhost:5173 (پس از build)
+- **Development**: http://127.0.0.1:43817
+- **Production**: http://127.0.0.1:43818 (پس از build)
 
 ### Backend Services
 - **API Gateway**: http://localhost:8000
@@ -131,7 +131,7 @@ KAFKA_BOOTSTRAP_SERVERS=localhost:9092
 SECRET_KEY=your-secret-key-here-minimum-32-characters
 
 # CORS
-CORS_ORIGINS=["http://localhost:3000","http://localhost:5173"]
+CORS_ORIGINS=["http://127.0.0.1:43817","http://127.0.0.1:43818"]
 ```
 
 ---
