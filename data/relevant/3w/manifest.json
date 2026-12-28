@@ -1,0 +1,414 @@
+{
+  "dataset": "Petrobras 3W",
+  "version": "2.0.0",
+  "license": "CC BY 4.0",
+  "upstream": "https://github.com/petrobras/3W",
+  "files": [
+    {
+      "class_label": 0,
+      "name": "WELL-00001_20170201010207.parquet",
+      "bytes": 407562,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/0/WELL-00001_20170201010207.parquet"
+    },
+    {
+      "class_label": 0,
+      "name": "WELL-00002_20170213050225.parquet",
+      "bytes": 223384,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/0/WELL-00002_20170213050225.parquet"
+    },
+    {
+      "class_label": 0,
+      "name": "WELL-00002_20170622130127.parquet",
+      "bytes": 243629,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/0/WELL-00002_20170622130127.parquet"
+    },
+    {
+      "class_label": 0,
+      "name": "WELL-00005_20170403130000.parquet",
+      "bytes": 302104,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/0/WELL-00005_20170403130000.parquet"
+    },
+    {
+      "class_label": 0,
+      "name": "WELL-00006_20170815200000.parquet",
+      "bytes": 327273,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/0/WELL-00006_20170815200000.parquet"
+    },
+    {
+      "class_label": 0,
+      "name": "WELL-00019_20170307235203.parquet",
+      "bytes": 3886242,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/0/WELL-00019_20170307235203.parquet"
+    },
+    {
+      "class_label": 1,
+      "name": "WELL-00001_20140124083303.parquet",
+      "bytes": 747726,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/1/WELL-00001_20140124083303.parquet"
+    },
+    {
+      "class_label": 1,
+      "name": "WELL-00002_20140126180030.parquet",
+      "bytes": 193801,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/1/WELL-00002_20140126180030.parquet"
+    },
+    {
+      "class_label": 1,
+      "name": "WELL-00006_20170731170930.parquet",
+      "bytes": 1219430,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/1/WELL-00006_20170731170930.parquet"
+    },
+    {
+      "class_label": 1,
+      "name": "WELL-00006_20180617190257.parquet",
+      "bytes": 821088,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/1/WELL-00006_20180617190257.parquet"
+    },
+    {
+      "class_label": 2,
+      "name": "WELL-00002_20131104004101.parquet",
+      "bytes": 169673,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/2/WELL-00002_20131104004101.parquet"
+    },
+    {
+      "class_label": 2,
+      "name": "WELL-00009_20170313150804.parquet",
+      "bytes": 238069,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/2/WELL-00009_20170313150804.parquet"
+    },
+    {
+      "class_label": 2,
+      "name": "WELL-00011_20140606213810.parquet",
+      "bytes": 342715,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/2/WELL-00011_20140606213810.parquet"
+    },
+    {
+      "class_label": 2,
+      "name": "WELL-00011_20140921183228.parquet",
+      "bytes": 138773,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/2/WELL-00011_20140921183228.parquet"
+    },
+    {
+      "class_label": 2,
+      "name": "WELL-00011_20141005160056.parquet",
+      "bytes": 163770,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/2/WELL-00011_20141005160056.parquet"
+    },
+    {
+      "class_label": 2,
+      "name": "WELL-00013_20170329010229.parquet",
+      "bytes": 199109,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/2/WELL-00013_20170329010229.parquet"
+    },
+    {
+      "class_label": 3,
+      "name": "WELL-00001_20170320120025.parquet",
+      "bytes": 468294,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/3/WELL-00001_20170320120025.parquet"
+    },
+    {
+      "class_label": 3,
+      "name": "WELL-00014_20170919200016.parquet",
+      "bytes": 842543,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/3/WELL-00014_20170919200016.parquet"
+    },
+    {
+      "class_label": 3,
+      "name": "WELL-00014_20170921040404.parquet",
+      "bytes": 976901,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/3/WELL-00014_20170921040404.parquet"
+    },
+    {
+      "class_label": 3,
+      "name": "WELL-00014_20170922150249.parquet",
+      "bytes": 1008581,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/3/WELL-00014_20170922150249.parquet"
+    },
+    {
+      "class_label": 3,
+      "name": "WELL-00014_20170926010340.parquet",
+      "bytes": 962318,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/3/WELL-00014_20170926010340.parquet"
+    },
+    {
+      "class_label": 3,
+      "name": "WELL-00014_20171028170038.parquet",
+      "bytes": 927850,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/3/WELL-00014_20171028170038.parquet"
+    },
+    {
+      "class_label": 4,
+      "name": "WELL-00001_20170316110203.parquet",
+      "bytes": 254192,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/4/WELL-00001_20170316110203.parquet"
+    },
+    {
+      "class_label": 4,
+      "name": "WELL-00002_20140119030025.parquet",
+      "bytes": 123828,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/4/WELL-00002_20140119030025.parquet"
+    },
+    {
+      "class_label": 4,
+      "name": "WELL-00002_20140125170107.parquet",
+      "bytes": 110032,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/4/WELL-00002_20140125170107.parquet"
+    },
+    {
+      "class_label": 4,
+      "name": "WELL-00005_20170625083000.parquet",
+      "bytes": 223997,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/4/WELL-00005_20170625083000.parquet"
+    },
+    {
+      "class_label": 4,
+      "name": "WELL-00010_20180424150129.parquet",
+      "bytes": 148315,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/4/WELL-00010_20180424150129.parquet"
+    },
+    {
+      "class_label": 4,
+      "name": "WELL-00014_20170924160050.parquet",
+      "bytes": 416166,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/4/WELL-00014_20170924160050.parquet"
+    },
+    {
+      "class_label": 5,
+      "name": "WELL-00015_20170620122925.parquet",
+      "bytes": 961750,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/5/WELL-00015_20170620122925.parquet"
+    },
+    {
+      "class_label": 5,
+      "name": "WELL-00016_20180426131710.parquet",
+      "bytes": 266362,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/5/WELL-00016_20180426131710.parquet"
+    },
+    {
+      "class_label": 5,
+      "name": "WELL-00016_20180517212322.parquet",
+      "bytes": 655655,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/5/WELL-00016_20180517212322.parquet"
+    },
+    {
+      "class_label": 5,
+      "name": "WELL-00020_20140317130658.parquet",
+      "bytes": 902220,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/5/WELL-00020_20140317130658.parquet"
+    },
+    {
+      "class_label": 5,
+      "name": "WELL-00020_20140318135038.parquet",
+      "bytes": 841506,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/5/WELL-00020_20140318135038.parquet"
+    },
+    {
+      "class_label": 5,
+      "name": "WELL-00020_20140319110000.parquet",
+      "bytes": 1419447,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/5/WELL-00020_20140319110000.parquet"
+    },
+    {
+      "class_label": 6,
+      "name": "WELL-00002_20140212160333.parquet",
+      "bytes": 239442,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/6/WELL-00002_20140212160333.parquet"
+    },
+    {
+      "class_label": 6,
+      "name": "WELL-00002_20140301141700.parquet",
+      "bytes": 149359,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/6/WELL-00002_20140301141700.parquet"
+    },
+    {
+      "class_label": 6,
+      "name": "WELL-00002_20140325160304.parquet",
+      "bytes": 154810,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/6/WELL-00002_20140325160304.parquet"
+    },
+    {
+      "class_label": 6,
+      "name": "WELL-00004_20171031171509.parquet",
+      "bytes": 110308,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/6/WELL-00004_20171031171509.parquet"
+    },
+    {
+      "class_label": 6,
+      "name": "WELL-00004_20171031181500.parquet",
+      "bytes": 93401,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/6/WELL-00004_20171031181500.parquet"
+    },
+    {
+      "class_label": 6,
+      "name": "WELL-00004_20171031184839.parquet",
+      "bytes": 113371,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/6/WELL-00004_20171031184839.parquet"
+    },
+    {
+      "class_label": 7,
+      "name": "WELL-00001_20170226130146.parquet",
+      "bytes": 1214225,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/7/WELL-00001_20170226130146.parquet"
+    },
+    {
+      "class_label": 7,
+      "name": "WELL-00022_20180919003240.parquet",
+      "bytes": 3130083,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/7/WELL-00022_20180919003240.parquet"
+    },
+    {
+      "class_label": 7,
+      "name": "WELL-00023_20181014121654.parquet",
+      "bytes": 1677938,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/7/WELL-00023_20181014121654.parquet"
+    },
+    {
+      "class_label": 7,
+      "name": "WELL-00024_20160722105543.parquet",
+      "bytes": 2760560,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/7/WELL-00024_20160722105543.parquet"
+    },
+    {
+      "class_label": 7,
+      "name": "WELL-00024_20160906211412.parquet",
+      "bytes": 1974522,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/7/WELL-00024_20160906211412.parquet"
+    },
+    {
+      "class_label": 7,
+      "name": "WELL-00024_20161026065657.parquet",
+      "bytes": 2631155,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/7/WELL-00024_20161026065657.parquet"
+    },
+    {
+      "class_label": 8,
+      "name": "WELL-00019_20120601165020.parquet",
+      "bytes": 5767996,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/8/WELL-00019_20120601165020.parquet"
+    },
+    {
+      "class_label": 8,
+      "name": "WELL-00019_20210617032654.parquet",
+      "bytes": 2770721,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/8/WELL-00019_20210617032654.parquet"
+    },
+    {
+      "class_label": 8,
+      "name": "WELL-00026_20160601130000.parquet",
+      "bytes": 5208057,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/8/WELL-00026_20160601130000.parquet"
+    },
+    {
+      "class_label": 8,
+      "name": "WELL-00027_20230918170106.parquet",
+      "bytes": 6323563,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/8/WELL-00027_20230918170106.parquet"
+    },
+    {
+      "class_label": 8,
+      "name": "WELL-00029_20201020231724.parquet",
+      "bytes": 2593859,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/8/WELL-00029_20201020231724.parquet"
+    },
+    {
+      "class_label": 8,
+      "name": "WELL-00032_20110830235321.parquet",
+      "bytes": 3337002,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/8/WELL-00032_20110830235321.parquet"
+    },
+    {
+      "class_label": 9,
+      "name": "WELL-00010_20180517000402.parquet",
+      "bytes": 744949,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/9/WELL-00010_20180517000402.parquet"
+    },
+    {
+      "class_label": 9,
+      "name": "WELL-00016_20190925110952.parquet",
+      "bytes": 805455,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/9/WELL-00016_20190925110952.parquet"
+    },
+    {
+      "class_label": 9,
+      "name": "WELL-00034_20190831210153.parquet",
+      "bytes": 513224,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/9/WELL-00034_20190831210153.parquet"
+    },
+    {
+      "class_label": 9,
+      "name": "WELL-00037_20181011071238.parquet",
+      "bytes": 888559,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/9/WELL-00037_20181011071238.parquet"
+    },
+    {
+      "class_label": 9,
+      "name": "WELL-00041_20190817173916.parquet",
+      "bytes": 4019254,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/9/WELL-00041_20190817173916.parquet"
+    },
+    {
+      "class_label": 9,
+      "name": "WELL-00042_20141222024535.parquet",
+      "bytes": 999965,
+      "source": "https://github.com/petrobras/3W",
+      "path": "data/real/3w/9/WELL-00042_20141222024535.parquet"
+    }
+  ]
+}

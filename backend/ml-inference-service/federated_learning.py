@@ -26,6 +26,17 @@ logger = logging.getLogger(__name__)
 FEATURE_NAMES = ["pressure", "temperature", "flow_rate", "vibration"]
 WEIGHT_DIM = len(FEATURE_NAMES) + 1  # + bias term
 
+# Fixed affine scaling so every edge node submits weights in the same units.
+# Centers are typical wellhead operating points from data/variables_list.csv.
+# Without this, wellhead pressure (~2000 psi) drowns vibration (~mm/s) and
+# FedAvg averages coefficients that are not comparable across nodes.
+FEATURE_CENTER_SCALE = {
+    "pressure": (2000.0, 600.0),
+    "temperature": (80.0, 25.0),
+    "flow_rate": (900.0, 500.0),
+    "vibration": (4.0, 4.0),
+}
+
 CONVERGENCE_ACCURACY_DELTA = 0.001  # 0.1 percentage points
 CONVERGENCE_WINDOW = 3
 
@@ -180,6 +191,32 @@ class FederatedLearningCoordinator:
         }
 
 
+def scale_feature_matrix(samples: List[Dict[str, float]]) -> np.ndarray:
+    """Map raw sensor samples into the shared federated feature space."""
+    rows = []
+    for sample in samples:
+        row = []
+        for name in FEATURE_NAMES:
+            center, scale = FEATURE_CENTER_SCALE[name]
+            raw = float(sample.get(name, center))
+            row.append((raw - center) / scale)
+        rows.append(row)
+    return np.asarray(rows, dtype=float)
+
+
+def predict_linear_weights(
+    weights: List[float], samples: List[Dict[str, float]]
+) -> np.ndarray:
+    """Apply a FedAvg weight vector. Positive decision-function means class 1."""
+    if len(weights) != WEIGHT_DIM:
+        raise ValueError(
+            f"weights must have length {WEIGHT_DIM} (got {len(weights)})."
+        )
+    design = scale_feature_matrix(samples)
+    scores = design @ np.asarray(weights[:-1], dtype=float) + float(weights[-1])
+    return (scores >= 0.0).astype(int)
+
+
 def train_local_linear_model(
     samples: List[Dict[str, float]], labels: List[float]
 ) -> Dict[str, Any]:
@@ -195,10 +232,10 @@ def train_local_linear_model(
     if len(set(labels)) < 2:
         raise ValueError("Need both positive and negative labels to fit a local model.")
 
-    x = np.array([[s.get(f, 0.0) for f in FEATURE_NAMES] for s in samples])
+    x = scale_feature_matrix(samples)
     y = np.array(labels)
 
-    model = LogisticRegression(max_iter=1000)
+    model = LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42)
     model.fit(x, y)
     weights = model.coef_[0].tolist() + [float(model.intercept_[0])]
     accuracy = float(model.score(x, y))

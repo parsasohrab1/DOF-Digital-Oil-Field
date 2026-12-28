@@ -1,0 +1,428 @@
+{
+  "source": "https://github.com/petrobras/3W",
+  "dataset_version": "2.0.0",
+  "license": "CC BY 4.0",
+  "citation": "Vargas et al., 3W dataset, Petrobras. https://github.com/petrobras/3W",
+  "files": [
+    {
+      "class": 0,
+      "origin": "real",
+      "file": "WELL-00001_20170201010207.parquet",
+      "bytes": 407562,
+      "cached": true
+    },
+    {
+      "class": 0,
+      "origin": "real",
+      "file": "WELL-00002_20170213050225.parquet",
+      "bytes": 223384,
+      "cached": true
+    },
+    {
+      "class": 0,
+      "origin": "real",
+      "file": "WELL-00002_20170622130127.parquet",
+      "bytes": 243629,
+      "cached": true
+    },
+    {
+      "class": 0,
+      "origin": "real",
+      "file": "WELL-00005_20170403130000.parquet",
+      "bytes": 302104,
+      "cached": true
+    },
+    {
+      "class": 0,
+      "origin": "real",
+      "file": "WELL-00006_20170815200000.parquet",
+      "bytes": 327273,
+      "cached": true
+    },
+    {
+      "class": 0,
+      "origin": "real",
+      "file": "WELL-00019_20170307235203.parquet",
+      "bytes": 3886242,
+      "cached": true
+    },
+    {
+      "class": 1,
+      "origin": "simulated",
+      "file": "SIMULATED_00001.parquet",
+      "bytes": 1391004,
+      "cached": true
+    },
+    {
+      "class": 1,
+      "origin": "simulated",
+      "file": "SIMULATED_00114.parquet",
+      "bytes": 2574330,
+      "cached": true
+    },
+    {
+      "class": 1,
+      "origin": "real",
+      "file": "WELL-00001_20140124083303.parquet",
+      "bytes": 747726,
+      "cached": true
+    },
+    {
+      "class": 1,
+      "origin": "real",
+      "file": "WELL-00002_20140126180030.parquet",
+      "bytes": 193801,
+      "cached": true
+    },
+    {
+      "class": 1,
+      "origin": "real",
+      "file": "WELL-00006_20170731170930.parquet",
+      "bytes": 1219430,
+      "cached": true
+    },
+    {
+      "class": 1,
+      "origin": "real",
+      "file": "WELL-00006_20180617190257.parquet",
+      "bytes": 821088,
+      "cached": true
+    },
+    {
+      "class": 2,
+      "origin": "real",
+      "file": "WELL-00002_20131104004101.parquet",
+      "bytes": 169673,
+      "cached": true
+    },
+    {
+      "class": 2,
+      "origin": "real",
+      "file": "WELL-00009_20170313150804.parquet",
+      "bytes": 238069,
+      "cached": true
+    },
+    {
+      "class": 2,
+      "origin": "real",
+      "file": "WELL-00011_20140606213810.parquet",
+      "bytes": 342715,
+      "cached": true
+    },
+    {
+      "class": 2,
+      "origin": "real",
+      "file": "WELL-00011_20140921183228.parquet",
+      "bytes": 138773,
+      "cached": true
+    },
+    {
+      "class": 2,
+      "origin": "real",
+      "file": "WELL-00011_20141005160056.parquet",
+      "bytes": 163770,
+      "cached": true
+    },
+    {
+      "class": 2,
+      "origin": "real",
+      "file": "WELL-00013_20170329010229.parquet",
+      "bytes": 199109,
+      "cached": true
+    },
+    {
+      "class": 3,
+      "origin": "real",
+      "file": "WELL-00001_20170320120025.parquet",
+      "bytes": 468294,
+      "cached": true
+    },
+    {
+      "class": 3,
+      "origin": "real",
+      "file": "WELL-00014_20170919200016.parquet",
+      "bytes": 842543,
+      "cached": true
+    },
+    {
+      "class": 3,
+      "origin": "real",
+      "file": "WELL-00014_20170921040404.parquet",
+      "bytes": 976901,
+      "cached": true
+    },
+    {
+      "class": 3,
+      "origin": "real",
+      "file": "WELL-00014_20170922150249.parquet",
+      "bytes": 1008581,
+      "cached": true
+    },
+    {
+      "class": 3,
+      "origin": "real",
+      "file": "WELL-00014_20170926010340.parquet",
+      "bytes": 962318,
+      "cached": true
+    },
+    {
+      "class": 3,
+      "origin": "real",
+      "file": "WELL-00014_20171028170038.parquet",
+      "bytes": 927850,
+      "cached": true
+    },
+    {
+      "class": 4,
+      "origin": "real",
+      "file": "WELL-00001_20170316110203.parquet",
+      "bytes": 254192,
+      "cached": true
+    },
+    {
+      "class": 4,
+      "origin": "real",
+      "file": "WELL-00002_20140119030025.parquet",
+      "bytes": 123828,
+      "cached": true
+    },
+    {
+      "class": 4,
+      "origin": "real",
+      "file": "WELL-00002_20140125170107.parquet",
+      "bytes": 110032,
+      "cached": true
+    },
+    {
+      "class": 4,
+      "origin": "real",
+      "file": "WELL-00005_20170625083000.parquet",
+      "bytes": 223997,
+      "cached": true
+    },
+    {
+      "class": 4,
+      "origin": "real",
+      "file": "WELL-00010_20180424150129.parquet",
+      "bytes": 148315,
+      "cached": true
+    },
+    {
+      "class": 4,
+      "origin": "real",
+      "file": "WELL-00014_20170924160050.parquet",
+      "bytes": 416166,
+      "cached": true
+    },
+    {
+      "class": 5,
+      "origin": "real",
+      "file": "WELL-00015_20170620122925.parquet",
+      "bytes": 961750,
+      "cached": true
+    },
+    {
+      "class": 5,
+      "origin": "real",
+      "file": "WELL-00016_20180426131710.parquet",
+      "bytes": 266362,
+      "cached": true
+    },
+    {
+      "class": 5,
+      "origin": "real",
+      "file": "WELL-00016_20180517212322.parquet",
+      "bytes": 655655,
+      "cached": true
+    },
+    {
+      "class": 5,
+      "origin": "real",
+      "file": "WELL-00020_20140317130658.parquet",
+      "bytes": 902220,
+      "cached": true
+    },
+    {
+      "class": 5,
+      "origin": "real",
+      "file": "WELL-00020_20140318135038.parquet",
+      "bytes": 841506,
+      "cached": true
+    },
+    {
+      "class": 5,
+      "origin": "real",
+      "file": "WELL-00020_20140319110000.parquet",
+      "bytes": 1419447,
+      "cached": true
+    },
+    {
+      "class": 6,
+      "origin": "real",
+      "file": "WELL-00002_20140212160333.parquet",
+      "bytes": 239442,
+      "cached": true
+    },
+    {
+      "class": 6,
+      "origin": "real",
+      "file": "WELL-00002_20140301141700.parquet",
+      "bytes": 149359,
+      "cached": true
+    },
+    {
+      "class": 6,
+      "origin": "real",
+      "file": "WELL-00002_20140325160304.parquet",
+      "bytes": 154810,
+      "cached": true
+    },
+    {
+      "class": 6,
+      "origin": "real",
+      "file": "WELL-00004_20171031171509.parquet",
+      "bytes": 110308,
+      "cached": true
+    },
+    {
+      "class": 6,
+      "origin": "real",
+      "file": "WELL-00004_20171031181500.parquet",
+      "bytes": 93401,
+      "cached": true
+    },
+    {
+      "class": 6,
+      "origin": "real",
+      "file": "WELL-00004_20171031184839.parquet",
+      "bytes": 113371,
+      "cached": true
+    },
+    {
+      "class": 7,
+      "origin": "real",
+      "file": "WELL-00001_20170226130146.parquet",
+      "bytes": 1214225,
+      "cached": true
+    },
+    {
+      "class": 7,
+      "origin": "real",
+      "file": "WELL-00022_20180919003240.parquet",
+      "bytes": 3130083,
+      "cached": true
+    },
+    {
+      "class": 7,
+      "origin": "real",
+      "file": "WELL-00023_20181014121654.parquet",
+      "bytes": 1677938,
+      "cached": true
+    },
+    {
+      "class": 7,
+      "origin": "real",
+      "file": "WELL-00024_20160722105543.parquet",
+      "bytes": 2760560,
+      "cached": true
+    },
+    {
+      "class": 7,
+      "origin": "real",
+      "file": "WELL-00024_20160906211412.parquet",
+      "bytes": 1974522,
+      "cached": true
+    },
+    {
+      "class": 7,
+      "origin": "real",
+      "file": "WELL-00024_20161026065657.parquet",
+      "bytes": 2631155,
+      "cached": true
+    },
+    {
+      "class": 8,
+      "origin": "real",
+      "file": "WELL-00019_20120601165020.parquet",
+      "bytes": 5767996,
+      "cached": true
+    },
+    {
+      "class": 8,
+      "origin": "real",
+      "file": "WELL-00019_20210617032654.parquet",
+      "bytes": 2770721,
+      "cached": true
+    },
+    {
+      "class": 8,
+      "origin": "real",
+      "file": "WELL-00026_20160601130000.parquet",
+      "bytes": 5208057,
+      "cached": false
+    },
+    {
+      "class": 8,
+      "origin": "real",
+      "file": "WELL-00027_20230918170106.parquet",
+      "bytes": 6323563,
+      "cached": true
+    },
+    {
+      "class": 8,
+      "origin": "real",
+      "file": "WELL-00029_20201020231724.parquet",
+      "bytes": 2593859,
+      "cached": true
+    },
+    {
+      "class": 8,
+      "origin": "real",
+      "file": "WELL-00032_20110830235321.parquet",
+      "bytes": 3337002,
+      "cached": true
+    },
+    {
+      "class": 9,
+      "origin": "real",
+      "file": "WELL-00010_20180517000402.parquet",
+      "bytes": 744949,
+      "cached": true
+    },
+    {
+      "class": 9,
+      "origin": "real",
+      "file": "WELL-00016_20190925110952.parquet",
+      "bytes": 805455,
+      "cached": true
+    },
+    {
+      "class": 9,
+      "origin": "real",
+      "file": "WELL-00034_20190831210153.parquet",
+      "bytes": 513224,
+      "cached": true
+    },
+    {
+      "class": 9,
+      "origin": "real",
+      "file": "WELL-00037_20181011071238.parquet",
+      "bytes": 888559,
+      "cached": true
+    },
+    {
+      "class": 9,
+      "origin": "real",
+      "file": "WELL-00041_20190817173916.parquet",
+      "bytes": 4019254,
+      "cached": true
+    },
+    {
+      "class": 9,
+      "origin": "real",
+      "file": "WELL-00042_20141222024535.parquet",
+      "bytes": 999965,
+      "cached": true
+    }
+  ]
+}

@@ -103,8 +103,7 @@ services:
         condition: service_healthy
       otel-collector:
         condition: service_started
-    restart: unless-stopped
-
+    restart: "no"
   auth-service:
     build:
       context: ./backend
@@ -120,8 +119,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   data-ingestion-service:
     build:
       context: ./backend
@@ -134,13 +132,13 @@ services:
       - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
       - LOG_LEVEL=DEBUG
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      - SECRET_KEY=dev-secret-key-change-in-production-32-chars-minimum
     depends_on:
       timescaledb:
         condition: service_healthy
       kafka:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   ml-inference-service:
     build:
       context: ./backend
@@ -150,12 +148,12 @@ services:
       - "8003:8003"
     environment:
       - LOG_LEVEL=DEBUG
+      - SECRET_KEY=dev-secret-key-change-in-production-32-chars-minimum
       - MODEL_STORAGE_PATH=/app/models
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
     volumes:
       - ml_models:/app/models
-    restart: unless-stopped
-
+    restart: "no"
   alert-service:
     build:
       context: ./backend
@@ -173,8 +171,7 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   reporting-service:
     build:
       context: ./backend
@@ -192,8 +189,7 @@ services:
         condition: service_healthy
       timescaledb:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   command-control-service:
     build:
       context: ./backend
@@ -211,8 +207,7 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   tag-catalog-service:
     build:
       context: ./backend
@@ -227,8 +222,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   digital-twin-service:
     build:
       context: ./backend
@@ -246,8 +240,7 @@ services:
         condition: service_healthy
       timescaledb:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   dvr-service:
     build:
       context: ./backend
@@ -265,8 +258,7 @@ services:
         condition: service_healthy
       timescaledb:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   remote-operations-service:
     build:
       context: ./backend
@@ -284,8 +276,7 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   data-variables-service:
     build:
       context: ./backend
@@ -300,8 +291,7 @@ services:
     depends_on:
       timescaledb:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   storage-optimization-service:
     build:
       context: ./backend
@@ -316,8 +306,7 @@ services:
     depends_on:
       timescaledb:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   edge-computing-service:
     build:
       context: ./backend
@@ -328,8 +317,7 @@ services:
     environment:
       - LOG_LEVEL=DEBUG
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
-    restart: unless-stopped
-
+    restart: "no"
   erp-integration-service:
     build:
       context: ./backend
@@ -344,8 +332,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    restart: unless-stopped
-
+    restart: "no"
   # ---------- Observability Stack ----------
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.110.0
@@ -356,8 +343,7 @@ services:
     ports:
       - "4317:4317"
       - "4318:4318"
-    restart: unless-stopped
-
+    restart: "no"
   tempo:
     image: grafana/tempo:2.6.1
     container_name: ogim-tempo
@@ -368,8 +354,7 @@ services:
       - "3200:3200"
     depends_on:
       - otel-collector
-    restart: unless-stopped
-
+    restart: "no"
   prometheus:
     image: prom/prometheus:latest
     container_name: ogim-prometheus
@@ -379,8 +364,7 @@ services:
       - prometheus_data:/prometheus
     ports:
       - "9090:9090"
-    restart: unless-stopped
-
+    restart: "no"
   grafana:
     image: grafana/grafana:latest
     container_name: ogim-grafana
@@ -396,8 +380,7 @@ services:
     depends_on:
       - prometheus
       - tempo
-    restart: unless-stopped
-
+    restart: "no"
 volumes:
   postgres_data:
   timescaledb_data:

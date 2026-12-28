@@ -1,0 +1,469 @@
+{
+  "trl": 5,
+  "trl_meaning": "Component validation in a relevant environment (real offshore well records).",
+  "dataset": "Petrobras 3W v2.0.0",
+  "license": "CC BY 4.0",
+  "upstream": "https://github.com/petrobras/3W",
+  "not_claimed": "This is not a customer-field pilot and it does not close a control loop on a live well.",
+  "windows": {
+    "train": 45498,
+    "val": 10306,
+    "test": 10282
+  },
+  "coverage_target": 0.8,
+  "scenarios_passed": 34,
+  "scenarios_total": 41,
+  "coverage": 0.8292682926829268,
+  "passed": true,
+  "algorithms": [
+    {
+      "algorithm": "anomaly_detection",
+      "scenarios_passed": 9,
+      "scenarios_total": 10,
+      "scenario_coverage": 0.9,
+      "meets_target": true,
+      "test_metrics": {
+        "validation_median_recall": 0.05
+      },
+      "scenarios": [
+        {
+          "scenario": "normal_operation",
+          "passed": false,
+          "metric": "false_positive_rate",
+          "value": 0.5568096313017307,
+          "threshold": 0.25,
+          "samples": 1329
+        },
+        {
+          "scenario": "spurious_dhsv_closure",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 12
+        },
+        {
+          "scenario": "rapid_productivity_loss",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 31
+        },
+        {
+          "scenario": "hydrate_in_production_line",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 144
+        },
+        {
+          "scenario": "transient_spurious_dhsv_closure",
+          "passed": true,
+          "metric": "recall",
+          "value": 0.9795918367346939,
+          "threshold": 0.6,
+          "samples": 98
+        },
+        {
+          "scenario": "transient_rapid_productivity_loss",
+          "passed": true,
+          "metric": "recall",
+          "value": 0.9824561403508771,
+          "threshold": 0.6,
+          "samples": 741
+        },
+        {
+          "scenario": "transient_quick_pck_restriction",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 11
+        },
+        {
+          "scenario": "transient_scaling_in_pck",
+          "passed": true,
+          "metric": "recall",
+          "value": 0.6329617834394905,
+          "threshold": 0.6,
+          "samples": 2512
+        },
+        {
+          "scenario": "transient_hydrate_in_production_line",
+          "passed": true,
+          "metric": "recall",
+          "value": 0.9986013986013986,
+          "threshold": 0.6,
+          "samples": 1430
+        },
+        {
+          "scenario": "transient_hydrate_in_service_line",
+          "passed": true,
+          "metric": "recall",
+          "value": 0.6183745583038869,
+          "threshold": 0.6,
+          "samples": 283
+        }
+      ]
+    },
+    {
+      "algorithm": "failure_prediction",
+      "scenarios_passed": 9,
+      "scenarios_total": 11,
+      "scenario_coverage": 0.8181818181818182,
+      "meets_target": true,
+      "test_metrics": {
+        "test_accuracy": 0.8068802598553079
+      },
+      "scenarios": [
+        {
+          "scenario": "normal_operation",
+          "passed": false,
+          "metric": "specificity",
+          "value": 0.5364936042136945,
+          "threshold": 0.75,
+          "samples": 1329
+        },
+        {
+          "scenario": "spurious_dhsv_closure",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 12
+        },
+        {
+          "scenario": "rapid_productivity_loss",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 31
+        },
+        {
+          "scenario": "quick_pck_restriction",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 3
+        },
+        {
+          "scenario": "hydrate_in_production_line",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 144
+        },
+        {
+          "scenario": "transient_spurious_dhsv_closure",
+          "passed": true,
+          "metric": "recall",
+          "value": 0.9693877551020408,
+          "threshold": 0.6,
+          "samples": 98
+        },
+        {
+          "scenario": "transient_rapid_productivity_loss",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 741
+        },
+        {
+          "scenario": "transient_quick_pck_restriction",
+          "passed": true,
+          "metric": "recall",
+          "value": 1.0,
+          "threshold": 0.6,
+          "samples": 11
+        },
+        {
+          "scenario": "transient_scaling_in_pck",
+          "passed": true,
+          "metric": "recall",
+          "value": 0.8817675159235668,
+          "threshold": 0.6,
+          "samples": 2512
+        },
+        {
+          "scenario": "transient_hydrate_in_production_line",
+          "passed": true,
+          "metric": "recall",
+          "value": 0.9979020979020979,
+          "threshold": 0.6,
+          "samples": 1430
+        },
+        {
+          "scenario": "transient_hydrate_in_service_line",
+          "passed": false,
+          "metric": "recall",
+          "value": 0.1978798586572438,
+          "threshold": 0.6,
+          "samples": 283
+        }
+      ]
+    },
+    {
+      "algorithm": "time_series_forecast",
+      "scenarios_passed": 9,
+      "scenarios_total": 10,
+      "scenario_coverage": 0.9,
+      "meets_target": true,
+      "test_metrics": {
+        "normal_operation": {
+          "mae_pa": 9658.978080281182,
+          "persistence_mae": 20807.44038192827
+        },
+        "abrupt_bsw_increase": {
+          "mae_pa": 241.00554307776957,
+          "persistence_mae": 332.8662790697674
+        },
+        "spurious_dhsv_closure": {
+          "mae_pa": 1615.6539968730547,
+          "persistence_mae": 2547.0145631067962
+        },
+        "severe_slugging": {
+          "mae_pa": 734.3833224200977,
+          "persistence_mae": 3601.479750778816
+        },
+        "flow_instability": {
+          "mae_pa": 645.1417202402139,
+          "persistence_mae": 1215.4375
+        },
+        "rapid_productivity_loss": {
+          "mae_pa": 346.43240903921594,
+          "persistence_mae": 999.7780748663101
+        },
+        "quick_pck_restriction": {
+          "mae_pa": 6664.6200284864435,
+          "persistence_mae": 4809.661016949152
+        },
+        "scaling_in_pck": {
+          "mae_pa": 7681.608265987,
+          "persistence_mae": 7482.308416494069
+        },
+        "hydrate_in_production_line": {
+          "mae_pa": 25.280276756422985,
+          "persistence_mae": 1037.9443201590852
+        },
+        "hydrate_in_service_line": {
+          "mae_pa": 115.24291844851801,
+          "persistence_mae": 464.69849246231155
+        }
+      },
+      "scenarios": [
+        {
+          "scenario": "normal_operation",
+          "passed": true,
+          "metric": "mae_pa",
+          "value": 9658.978080281182,
+          "threshold": 21847.812401024687,
+          "persistence_mae": 20807.44038192827,
+          "samples": 4294
+        },
+        {
+          "scenario": "abrupt_bsw_increase",
+          "passed": true,
+          "metric": "mae_pa",
+          "value": 241.00554307776957,
+          "threshold": 382.8662790697674,
+          "persistence_mae": 332.8662790697674,
+          "samples": 1720
+        },
+        {
+          "scenario": "spurious_dhsv_closure",
+          "passed": true,
+          "metric": "mae_pa",
+          "value": 1615.6539968730547,
+          "threshold": 2674.365291262136,
+          "persistence_mae": 2547.0145631067962,
+          "samples": 412
+        },
+        {
+          "scenario": "severe_slugging",
+          "passed": true,
+          "metric": "mae_pa",
+          "value": 734.3833224200977,
+          "threshold": 3781.553738317757,
+          "persistence_mae": 3601.479750778816,
+          "samples": 642
+        },
+        {
+          "scenario": "flow_instability",
+          "passed": true,
+          "metric": "mae_pa",
+          "value": 645.1417202402139,
+          "threshold": 1276.2093750000001,
+          "persistence_mae": 1215.4375,
+          "samples": 320
+        },
+        {
+          "scenario": "rapid_productivity_loss",
+          "passed": true,
+          "metric": "mae_pa",
+          "value": 346.43240903921594,
+          "threshold": 1049.7780748663101,
+          "persistence_mae": 999.7780748663101,
+          "samples": 1870
+        },
+        {
+          "scenario": "quick_pck_restriction",
+          "passed": false,
+          "metric": "mae_pa",
+          "value": 6664.6200284864435,
+          "threshold": 5050.14406779661,
+          "persistence_mae": 4809.661016949152,
+          "samples": 177
+        },
+        {
+          "scenario": "scaling_in_pck",
+          "passed": true,
+          "metric": "mae_pa",
+          "value": 7681.608265987,
+          "threshold": 7856.423837318773,
+          "persistence_mae": 7482.308416494069,
+          "samples": 5311
+        },
+        {
+          "scenario": "hydrate_in_production_line",
+          "passed": true,
+          "metric": "mae_pa",
+          "value": 25.280276756422985,
+          "threshold": 1089.8415361670395,
+          "persistence_mae": 1037.9443201590852,
+          "samples": 4023
+        },
+        {
+          "scenario": "hydrate_in_service_line",
+          "passed": true,
+          "metric": "mae_pa",
+          "value": 115.24291844851801,
+          "threshold": 514.6984924623116,
+          "persistence_mae": 464.69849246231155,
+          "samples": 796
+        }
+      ]
+    },
+    {
+      "algorithm": "federated_learning",
+      "scenarios_passed": 5,
+      "scenarios_total": 5,
+      "scenario_coverage": 1.0,
+      "meets_target": true,
+      "test_metrics": {
+        "global_accuracy": 0.997434181169121,
+        "nodes": 11
+      },
+      "scenarios": [
+        {
+          "scenario": "WELL-00004",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 0.896551724137931,
+          "threshold": 0.7,
+          "samples": 29
+        },
+        {
+          "scenario": "WELL-00006",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 0.9795361527967258,
+          "threshold": 0.7,
+          "samples": 733
+        },
+        {
+          "scenario": "WELL-00013",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 0.8333333333333334,
+          "threshold": 0.7,
+          "samples": 72
+        },
+        {
+          "scenario": "WELL-00020",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.7,
+          "samples": 239
+        },
+        {
+          "scenario": "WELL-00032",
+          "passed": true,
+          "metric": "accuracy",
+          "value": 1.0,
+          "threshold": 0.7,
+          "samples": 746
+        }
+      ]
+    },
+    {
+      "algorithm": "rul",
+      "scenarios_passed": 2,
+      "scenarios_total": 5,
+      "scenario_coverage": 0.4,
+      "meets_target": false,
+      "test_metrics": {
+        "mae_seconds": [
+          3544.8162334362787,
+          2153.6757896015542,
+          17283.73008266432,
+          213.12368326118323,
+          240792.41200597095
+        ]
+      },
+      "scenarios": [
+        {
+          "scenario": "abrupt_bsw_increase",
+          "passed": true,
+          "metric": "mae_seconds",
+          "value": 3544.8162334362787,
+          "threshold": 5457.0,
+          "baseline_mae": 6420.0,
+          "samples": 164
+        },
+        {
+          "scenario": "spurious_dhsv_closure",
+          "passed": false,
+          "metric": "mae_seconds",
+          "value": 2153.6757896015542,
+          "threshold": 1282.8061224489795,
+          "baseline_mae": 1509.1836734693877,
+          "samples": 98
+        },
+        {
+          "scenario": "rapid_productivity_loss",
+          "passed": false,
+          "metric": "mae_seconds",
+          "value": 17283.73008266432,
+          "threshold": 12584.98987854251,
+          "baseline_mae": 14805.87044534413,
+          "samples": 741
+        },
+        {
+          "scenario": "quick_pck_restriction",
+          "passed": true,
+          "metric": "mae_seconds",
+          "value": 213.12368326118323,
+          "threshold": 255.0,
+          "baseline_mae": 300.0,
+          "samples": 11
+        },
+        {
+          "scenario": "hydrate_in_production_line",
+          "passed": false,
+          "metric": "mae_seconds",
+          "value": 240792.41200597095,
+          "threshold": 69589.5,
+          "baseline_mae": 81870.0,
+          "samples": 1430
+        }
+      ]
+    }
+  ]
+}
