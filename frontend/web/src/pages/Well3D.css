@@ -1,10 +1,12 @@
 .well3d-container {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 0;
+  height: auto;
+  min-width: 0;
   background: #ffffff;
   color: #111111;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .well3d-controls,
@@ -108,9 +110,17 @@
 }
 
 .well3d-viewport {
-  flex: 1;
+  flex: 0 0 auto;
+  height: clamp(320px, 62vh, 720px);
+  height: clamp(320px, 62dvh, 720px);
+  min-width: 0;
   position: relative;
   overflow: hidden;
+}
+
+.well3d-container > * {
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 .well3d-canvas {

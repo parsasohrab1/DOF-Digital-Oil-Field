@@ -7,7 +7,7 @@ const { outputFiles } = buildSync({ entryPoints: [entry], bundle: true, platform
   format: 'cjs', packages: 'external', loader: { '.css': 'empty' }, jsx: 'automatic', write: false })
 const compiled = { exports: {} }
 new Function('require', 'module', 'exports', outputFiles[0].text)(require, compiled, compiled.exports)
-const { makeParts } = compiled.exports
+const { makeParts, fitEquipmentDistance } = compiled.exports
 const demo = {
   surfaceData: { wellheadPressure: 0, wellheadTemperature: 75, flowRate: 900 },
   wellheadEquipment: { masterValve: { status: 'closed', position: 0 }, pressureGauges: [{name:'THP',value:0,unit:'psi'}] },
@@ -28,4 +28,13 @@ assert.equal(drilling.stack.metrics[1][1], '10,000')
 assert.equal(drilling['pipe-ram'].metrics[0][1], 'داده موجود نیست')
 assert.ok(!prod.annular && !drilling.master)
 assert.equal(makeParts({},'production').find(p=>p.id==='meter').metrics[0][1], '—')
-console.log('Surface equipment: 12 assertions passed; mode separation, zero values and missing-data handling verified.')
+// An entire bounding sphere fits within the limiting camera angle at all viewport ratios.
+for (const ratio of [0.45, 0.75, 1, 1.6, 2.4]) {
+  const radius=4.5, fov=39
+  const distance=fitEquipmentDistance(radius, ratio, fov)
+  const halfVertical=fov*Math.PI/360
+  const halfHorizontal=Math.atan(Math.tan(halfVertical)*ratio)
+  assert.ok(Math.asin(radius/distance) < Math.min(halfVertical,halfHorizontal), 'sphere clipped at aspect '+ratio)
+}
+assert.ok(fitEquipmentDistance(4.5,.45,39)>fitEquipmentDistance(4.5,1.6,39))
+console.log('Surface equipment: data assertions and responsive camera framing passed (5 aspect ratios).')

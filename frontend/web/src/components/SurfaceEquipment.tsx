@@ -1,6 +1,7 @@
-import { Component, useState, type ReactNode } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Component, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+import { Box3, PerspectiveCamera, Sphere, Vector3 } from 'three'
 import './SurfaceEquipment.css'
 
 type V3 = [number, number, number]
@@ -96,6 +97,7 @@ function Equipment({mode,selected,onSelect}:{mode:'production'|'drilling';select
   return <group>
     <mesh position={[0,-.12,0]} receiveShadow><boxGeometry args={[11,.25,6.8]}/><meshStandardMaterial color="#35414a" roughness={.94}/></mesh>
     <gridHelper args={[11,22,'#617584','#465763']} position={[0,.025,0]}/>
+    <group name="surface-equipment-model">
     <P {...common} id="base" at={[0,.3,0]} marker={[.6,.25,.6]}><Cylinder r={.63} h={.5} color={dark}/><Flange at={[0,.28,0]} r={.71}/><Flange at={[0,-.23,0]} r={.78}/></P>
     {mode==='production'? <>
       <P {...common} id="lower-master" at={[0,1.05,0]} marker={[.5,0,.55]}><ValveBody/></P>
@@ -115,7 +117,39 @@ function Equipment({mode,selected,onSelect}:{mode:'production'|'drilling';select
       <P {...common} id="hydraulic" marker={[-1.9,3,.6]}>{[-1,1].map(side=><group key={side}><Cylinder at={[side*1.82,2.5,.55]} r={.043} h={2.9} color={gold}/>{[1.87,2.95,4.04].map(y=><Cylinder key={y} at={[side*1.4,y,.55]} r={.045} h={.85} rotation={[0,0,Math.PI/2]} color={gold}/>)}</group>)}</P>
       <P {...common} id="stack" at={[0,5.04,0]} marker={[.45,.2,.3]}><Cylinder h={.38} r={.32} color={dark}/><Flange at={[0,.23,0]} r={.45}/></P>
     </>}
+    </group>
   </group>
+}
+// Fit the entire equipment bounding sphere in both vertical and horizontal fields of view.
+export function fitEquipmentDistance(radius:number, aspect:number, fovDegrees:number) {
+  const halfVertical = fovDegrees * Math.PI / 360
+  const halfHorizontal = Math.atan(Math.tan(halfVertical) * Math.max(aspect, .01))
+  return Math.max(radius, .1) * 1.12 / Math.sin(Math.min(halfVertical, halfHorizontal))
+}
+function FittedOrbit({rotate,mode}:{rotate:boolean;mode:'production'|'drilling'}) {
+  const {camera,scene,size}=useThree()
+  const controls=useRef<ComponentRef<typeof OrbitControls>>(null)
+  useLayoutEffect(()=>{
+    const model=scene.getObjectByName('surface-equipment-model')
+    if(!model || !(camera instanceof PerspectiveCamera) || !controls.current || size.width<=0 || size.height<=0) return
+    model.updateWorldMatrix(true,true)
+    const box=new Box3().setFromObject(model)
+    if(box.isEmpty()) return
+    const sphere=box.getBoundingSphere(new Sphere())
+    const orbit=controls.current
+    const distance=fitEquipmentDistance(sphere.radius,size.width/size.height,camera.fov)
+    const direction=new Vector3(8,4.4,10).normalize()
+    camera.position.copy(sphere.center).addScaledVector(direction,distance)
+    camera.near=.05
+    camera.far=Math.max(200,distance*5)
+    camera.updateProjectionMatrix()
+    orbit.target.copy(sphere.center)
+    orbit.minDistance=Math.max(.8,sphere.radius*.4)
+    orbit.maxDistance=Math.max(40,distance*2)
+    orbit.update()
+    orbit.saveState()
+  },[camera,scene,size.width,size.height,mode])
+  return <OrbitControls ref={controls} makeDefault enableDamping autoRotate={rotate} autoRotateSpeed={1.1} maxPolarAngle={Math.PI*.49}/>
 }
 class ViewerBoundary extends Component<{children:ReactNode},{failed:boolean}> {
   state={failed:false}
@@ -134,12 +168,12 @@ export default function SurfaceEquipment({data,wellId,source}:{data:SurfaceData;
     <div className="se-heading"><div><h3>تجهیزات سطح‌الارضی | {wellId}</h3><p>مدل سه‌بعدی مفهومی، بدون مقیاس مهندسی · {source}</p></div><div className="se-tabs"><button type="button" aria-pressed={mode==='production'} onClick={()=>chooseMode('production')}>درخت تولید</button><button type="button" aria-pressed={mode==='drilling'} onClick={()=>chooseMode('drilling')}>مجموعه BOP</button></div></div>
     <div className="se-layout">
       <div className="se-view">
-        <div className="se-tools"><button type="button" aria-pressed={rotate} onClick={()=>setRotate(v=>!v)}>{rotate?'توقف چرخش':'چرخش ۳۶۰°'}</button><button type="button" onClick={()=>{setRotate(false);setReset(n=>n+1)}}>بازنشانی نما</button><span>کشیدن: چرخش · اسکرول: بزرگ‌نمایی</span></div>
-        <ViewerBoundary key={reset}><Canvas shadows dpr={[1,1.5]} camera={{position:mode==='production'?[9,6,10]:[7,6,9],fov:39,near:.1,far:80}} gl={{antialias:true}}>
+        <div className="se-tools"><button type="button" aria-pressed={rotate} onClick={()=>setRotate(v=>!v)}>{rotate?'توقف چرخش':'چرخش ۳۶۰°'}</button><button type="button" onClick={()=>{setRotate(false);setReset(n=>n+1)}}>نمای کامل / بازنشانی</button><span>کشیدن: چرخش · اسکرول: بزرگ‌نمایی</span></div>
+        <div className="se-stage"><ViewerBoundary key={reset}><Canvas shadows dpr={[1,1.5]} camera={{position:[0,6,18],fov:39,near:.05,far:200}} gl={{antialias:true}}>
           <color attach="background" args={['#101b26']}/><ambientLight intensity={1.25}/><directionalLight position={[4,9,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/><directionalLight position={[-6,4,-4]} intensity={2.1} color="#bedfff"/><pointLight position={[1,4,6]} intensity={15} color="#e1eeff"/>
           <Equipment mode={mode} selected={part.id} onSelect={setSelected}/>
-          <OrbitControls makeDefault target={mode==='production'?[.9,2.1,0]:[0,2.6,0]} enableDamping autoRotate={rotate} autoRotateSpeed={1.1} minDistance={3} maxDistance={24} maxPolarAngle={Math.PI*.49}/>
-        </Canvas></ViewerBoundary>
+          <FittedOrbit mode={mode} rotate={rotate}/>
+        </Canvas></ViewerBoundary></div>
         <div className="se-legend"><i/> جزء انتخاب‌شده · برای مشاهده اطلاعات روی تجهیز کلیک کنید</div>
       </div>
       <aside className="se-inspector"><div className="se-detail" aria-live="polite"><span className="se-kicker">{source}</span><h4>{part.name}</h4><p className="se-en" dir="ltr">{part.english}</p><p>{part.description}</p><dl>{part.metrics.map(([label,v,u],i)=><div key={i}><dt>{label}</dt><dd dir="auto">{v}{v!=='—'&&u?' '+u:''}</dd></div>)}</dl></div>
