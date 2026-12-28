@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import {
   LineChart,
   Line,
@@ -165,6 +166,12 @@ export default function Dashboard() {
         </div>
       </header>
 
+      <section className="deh-layer" aria-label="تجهیزات سه‌بعدی چاه">
+        <div className="deh-layer-head">
+          <div><h3>بازرسی سه‌بعدی تجهیزات سطح‌الارضی</h3><p>درخت تولید و مجموعه BOP · انتخاب قطعه و مشاهده داده‌های چاه</p></div>
+          <Link className="dof-equipment-launch" to={'/well3d?well=' + encodeURIComponent(selectedWell)}>نمای تجهیزات {selectedWell} ←</Link>
+        </div>
+      </section>
       <div className="metrics-grid deh-kpis">
         <div className="metric-card">
           <h3>تعداد چاه</h3>

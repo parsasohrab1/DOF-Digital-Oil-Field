@@ -3,6 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, PerspectiveCamera, Text, Html, Environment } from '@react-three/drei'
 import * as THREE from 'three'
 import { useQuery, useMutation } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import { well3DAPI, digitalTwinAPI } from '../api/services'
 import { shouldUseLocalLive } from '../api/offlineMode'
 import {
@@ -15,6 +16,7 @@ import {
   buildAllDehloranWells3D,
 } from '../data/dehloranField'
 import './Well3D.css'
+import SurfaceEquipment from '../components/SurfaceEquipment'
 
 interface DepthData {
   depth: number
@@ -801,8 +803,11 @@ function WellScene({ data, autoRotate = false }: { data: Well3DData; autoRotate?
 }
 
 export default function Well3D() {
-  const [selectedWell, setSelectedWell] = useState<string>(DEHLORAN_WELLS[0].id)
+  const [searchParams] = useSearchParams()
+  const initialWell = searchParams.get('well')
+  const [selectedWell, setSelectedWell] = useState<string>(() => DEHLORAN_WELLS.some(w => w.id === initialWell) ? initialWell! : DEHLORAN_WELLS[0].id)
   const [autoRotate, setAutoRotate] = useState(false)
+  const [singleView, setSingleView] = useState<'surface' | 'wellbore'>('surface')
   const [viewMode, setViewMode] = useState<'single' | 'multiple'>('single')
   const [chokePct, setChokePct] = useState(0)
   const [pumpSpeedPct, setPumpSpeedPct] = useState(0)
@@ -1006,7 +1011,7 @@ export default function Well3D() {
         </div>
       </div>
 
-      {viewMode === 'single' && liveSelected && (
+      {viewMode === 'single' && singleView === 'wellbore' && liveSelected && (
         <div className="deh-3d-livebar">
           <span>فشار سرچاهی: <b>{liveSelected.thp} psi</b></span>
           <span>دما: <b>{liveSelected.tht} °C</b></span>
@@ -1018,7 +1023,16 @@ export default function Well3D() {
         </div>
       )}
 
-      <div className="well3d-viewport">
+      {viewMode === 'single' && <div className="se-view-switch">
+        <button type="button" aria-pressed={singleView === 'surface'} onClick={() => setSingleView('surface')}>تجهیزات سطح‌الارضی</button>
+        <button type="button" aria-pressed={singleView === 'wellbore'} onClick={() => setSingleView('wellbore')}>نمای عمقی چاه</button>
+      </div>}
+      {viewMode === 'single' && singleView === 'surface' ? (
+        <SurfaceEquipment key={selectedWell} wellId={selectedWell}
+          data={shouldUseLocalLive() || !apiWellData?.depthData?.length ? fallbackData : apiWellData}
+          source={shouldUseLocalLive() || !apiWellData?.depthData?.length ? 'شبیه‌سازی محلی — غیرعملیاتی' : 'داده API — اعتبار میدانی تأیید نشده'}
+        />
+      ) : <div className="well3d-viewport">
         <Canvas className="well3d-canvas" shadows>
           <Suspense fallback={null}>
             {viewMode === 'single' ? (
@@ -1031,9 +1045,9 @@ export default function Well3D() {
             )}
           </Suspense>
         </Canvas>
-      </div>
+      </div>}
 
-      <div className="well3d-legend">
+      {(viewMode !== 'single' || singleView === 'wellbore') && <div className="well3d-legend">
         <div className="legend-section">
           <h3>وضعیت</h3>
           <div className="legend-item">
@@ -1124,7 +1138,7 @@ export default function Well3D() {
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
       {viewMode === 'single' && (
         <div className="well3d-whatif">
