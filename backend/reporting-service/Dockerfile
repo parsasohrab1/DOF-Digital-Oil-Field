@@ -2,10 +2,10 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Build context is backend/ so both the service code and the shared/
-# package it imports (via `from shared.x import y`) are available.
+COPY shared/requirements.txt ./shared/requirements.txt
 COPY reporting-service/requirements.txt ./reporting-service/requirements.txt
-RUN pip install --no-cache-dir -r reporting-service/requirements.txt
+
+RUN pip install --no-cache-dir -r shared/requirements.txt -r reporting-service/requirements.txt
 
 COPY shared/ ./shared/
 COPY reporting-service/ ./reporting-service/
