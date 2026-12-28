@@ -6,6 +6,19 @@ Write-Host "Starting SOGF Dashboard" -ForegroundColor Cyan
 Write-Host "======================================" -ForegroundColor Cyan
 Write-Host ""
 
+# Fail before launching anything if a required DOF port is already occupied.
+$requiredPorts = @(8000..8014) + 43817
+$occupiedPorts = @()
+foreach ($port in $requiredPorts) {
+    $listener = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+    if ($listener) { $occupiedPorts += $port }
+}
+if ($occupiedPorts.Count -gt 0) {
+    Write-Host ("DOF startup aborted. Ports already in use: " + ($occupiedPorts -join ", ")) -ForegroundColor Red
+    Write-Host "Stop the owning application or change its configured port; no processes were terminated." -ForegroundColor Yellow
+    exit 2
+}
+
 # Check if Python is available
 $pythonCmd = Get-Command python -ErrorAction SilentlyContinue
 if (-not $pythonCmd) {
@@ -131,7 +144,7 @@ Write-Host ""
 Write-Host "======================================" -ForegroundColor Cyan
 Write-Host "Dashboard URLs:" -ForegroundColor Cyan
 Write-Host "======================================" -ForegroundColor Cyan
-Write-Host "Frontend: http://localhost:3000" -ForegroundColor Green
+Write-Host "Frontend: http://127.0.0.1:43817" -ForegroundColor Green
 Write-Host "API Gateway: http://localhost:8000" -ForegroundColor Green
 Write-Host "API Docs: http://localhost:8000/docs" -ForegroundColor Green
 Write-Host ""
