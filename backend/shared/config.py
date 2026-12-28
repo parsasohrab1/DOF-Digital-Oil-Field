@@ -163,7 +163,7 @@ class Settings(BaseSettings):
 
     # CORS
     CORS_ORIGINS: list = Field(
-        default=["http://localhost:3000", "http://localhost:5173"], env="CORS_ORIGINS"
+        default=["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:43817", "http://127.0.0.1:43818"], env="CORS_ORIGINS"
     )
 
     # Services URLs (for API Gateway)
