@@ -2,42 +2,57 @@ name: ML Retraining
 
 on:
   schedule:
-    - cron: "0 3 * * 1"  # هر دوشنبه ساعت ۰۳:۰۰ UTC
+    - cron: "0 3 * * 1" # Every Monday at 03:00 UTC
   workflow_dispatch:
+
+concurrency:
+  group: dof-ml-retraining
+  cancel-in-progress: false
 
 jobs:
   retrain:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: "3.10"
+          cache: "pip"
+
+      - name: Validate required secrets
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+        run: |
+          test -n "${DATABASE_URL}" || { echo "::error::Repository secret DATABASE_URL is required for model training."; exit 1; }
+          test -n "${MLFLOW_TRACKING_URI}" || { echo "::error::Repository secret MLFLOW_TRACKING_URI is required for model tracking."; exit 1; }
 
       - name: Install dependencies
         run: |
-          pip install --upgrade pip
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install -r backend/shared/requirements.txt
           pip install -r backend/ml-inference-service/requirements.txt
 
       - name: Run training script
         env:
-          SQLALCHEMY_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
         run: |
           python scripts/train_models.py --model all
 
       - name: Reload models via API
         env:
-          ADMIN_TOKEN: ${{ secrets.SYSTEM_ADMIN_TOKEN }}
+          SYSTEM_ADMIN_TOKEN: ${{ secrets.SYSTEM_ADMIN_TOKEN }}
           ML_INFERENCE_URL: ${{ secrets.ML_INFERENCE_URL }}
         run: |
-          if [ -n "${ADMIN_TOKEN}" ] && [ -n "${ML_INFERENCE_URL}" ]; then
-            curl -X POST "${ML_INFERENCE_URL}/models/reload" \
-              -H "Authorization: Bearer ${ADMIN_TOKEN}" || true
+          if [ -n "${SYSTEM_ADMIN_TOKEN}" ] && [ -n "${ML_INFERENCE_URL}" ]; then
+            curl --fail --show-error --silent --retry 3 --retry-delay 5 \
+              -X POST "${ML_INFERENCE_URL%/}/models/reload" \
+              -H "Authorization: Bearer ${SYSTEM_ADMIN_TOKEN}"
           else
-            echo "Skipping reload (missing secrets)"
+            echo "::warning::Model reload skipped; set SYSTEM_ADMIN_TOKEN and ML_INFERENCE_URL to enable it."
           fi
