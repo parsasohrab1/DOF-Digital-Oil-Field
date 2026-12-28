@@ -28,6 +28,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+
 # sklearn is a hard dependency of this module (scalers are used at runtime even
 # when TensorFlow is absent); importing it inside the TF try-block left these
 # names undefined without TF and crashed inference paths with NameError.
@@ -323,7 +324,9 @@ class AdvancedLSTMModel:
         # Fix 6: deterministic checkpoint path, module-relative models/lstm/
         # directory (the original used CWD-relative best_lstm_model.h5, which
         # collided across wells and depended on the working directory).
-        ckpt_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "lstm")
+        ckpt_dir = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "models", "lstm"
+        )
         os.makedirs(ckpt_dir, exist_ok=True)
         ckpt_path = os.path.join(
             ckpt_dir,

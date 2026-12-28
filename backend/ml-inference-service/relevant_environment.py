@@ -15,7 +15,11 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import IsolationForest, RandomForestClassifier, RandomForestRegressor
+from sklearn.ensemble import (
+    IsolationForest,
+    RandomForestClassifier,
+    RandomForestRegressor,
+)
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import accuracy_score, mean_absolute_error
 from sklearn.preprocessing import StandardScaler
@@ -47,7 +51,9 @@ SENSORS = [
     "ESTADO-DHSV",
 ]
 SPREAD_SENSORS = ["P-TPT", "P-MON-CKP", "QGL"]
-FEATURE_NAMES = [f"{name}__median" for name in SENSORS] + [f"{name}__std" for name in SPREAD_SENSORS]
+FEATURE_NAMES = [f"{name}__median" for name in SENSORS] + [
+    f"{name}__std" for name in SPREAD_SENSORS
+]
 
 WINDOW = 120
 STEP = 60
@@ -128,7 +134,10 @@ def _window_table(path: Path, folder_label: int) -> pd.DataFrame:
                 stds.append(float(np.nanstd(block[:, column])))
         if np.isfinite(medians).sum() < 3:
             continue
-        row = {feature: float(medians[index]) for index, feature in enumerate(FEATURE_NAMES[: len(SENSORS)])}
+        row = {
+            feature: float(medians[index])
+            for index, feature in enumerate(FEATURE_NAMES[: len(SENSORS)])
+        }
         for name, value in zip(SPREAD_SENSORS, stds):
             row[f"{name}__std"] = value
         row["label"] = label
@@ -202,7 +211,9 @@ def _matrix(frame: pd.DataFrame) -> np.ndarray:
     return frame[FEATURE_NAMES].to_numpy(dtype=float)
 
 
-def _impute(train: np.ndarray, others: Sequence[np.ndarray]) -> Tuple[np.ndarray, List[np.ndarray]]:
+def _impute(
+    train: np.ndarray, others: Sequence[np.ndarray]
+) -> Tuple[np.ndarray, List[np.ndarray]]:
     fills = np.nanmedian(train, axis=0)
     fills = np.where(np.isfinite(fills), fills, 0.0)
 
@@ -230,7 +241,15 @@ def _commissioned(windows: pd.DataFrame) -> pd.DataFrame:
     """
     pieces = []
     delta_names = [f"d_{name}" for name in FEATURE_NAMES]
-    abs_names = [f"a_{name}" for name in ("P-TPT__median", "T-TPT__median", "QGL__median", "P-MON-CKP__median")]
+    abs_names = [
+        f"a_{name}"
+        for name in (
+            "P-TPT__median",
+            "T-TPT__median",
+            "QGL__median",
+            "P-MON-CKP__median",
+        )
+    ]
     for _, group in windows.groupby("file"):
         group = group.sort_values("start")
         normal = group[group["label"] == 0]
@@ -239,17 +258,26 @@ def _commissioned(windows: pd.DataFrame) -> pd.DataFrame:
         # Hold out a random slice of the normal period for the false-positive
         # check. The baseline never sees those rows or any event row.
         order = np.arange(len(normal))
-        rng = np.random.default_rng(zlib.crc32(str(group["file"].iloc[0]).encode("utf-8")) & 0x7FFFFFFF)
+        rng = np.random.default_rng(
+            zlib.crc32(str(group["file"].iloc[0]).encode("utf-8")) & 0x7FFFFFFF
+        )
         rng.shuffle(order)
         cut = max(4, int(len(normal) * 0.7))
         baseline_rows = normal.iloc[order[:cut]]
         held_normal = normal.iloc[order[cut:]]
         with np.errstate(all="ignore"):
-            baseline = np.nanmedian(baseline_rows[FEATURE_NAMES].to_numpy(dtype=float), axis=0)
+            baseline = np.nanmedian(
+                baseline_rows[FEATURE_NAMES].to_numpy(dtype=float), axis=0
+            )
         baseline = np.where(np.isfinite(baseline), baseline, 0.0)
-        evaluable = pd.concat([held_normal, group[group["label"] != 0]], ignore_index=True)
+        evaluable = pd.concat(
+            [held_normal, group[group["label"] != 0]], ignore_index=True
+        )
         # The commissioning rows themselves are normal training material.
-        usable = pd.concat([baseline_rows.assign(role="baseline"), evaluable.assign(role="monitor")], ignore_index=True)
+        usable = pd.concat(
+            [baseline_rows.assign(role="baseline"), evaluable.assign(role="monitor")],
+            ignore_index=True,
+        )
         matrix = usable[FEATURE_NAMES].to_numpy(dtype=float)
         missing = ~np.isfinite(matrix)
         matrix = matrix.copy()
@@ -262,16 +290,21 @@ def _commissioned(windows: pd.DataFrame) -> pd.DataFrame:
             usable[name] = np.abs(usable[source].to_numpy(dtype=float))
         pieces.append(usable)
     if not pieces:
-        raise RuntimeError("No well had enough normal samples to commission a baseline.")
+        raise RuntimeError(
+            "No well had enough normal samples to commission a baseline."
+        )
     return pd.concat(pieces, ignore_index=True)
 
 
 DELTA_FEATURES = [f"d_{name}" for name in FEATURE_NAMES] + [
-    f"a_{name}" for name in ("P-TPT__median", "T-TPT__median", "QGL__median", "P-MON-CKP__median")
+    f"a_{name}"
+    for name in ("P-TPT__median", "T-TPT__median", "QGL__median", "P-MON-CKP__median")
 ]
 
 
-def evaluate_relevant_environment(windows: Optional[pd.DataFrame] = None) -> Dict[str, Any]:
+def evaluate_relevant_environment(
+    windows: Optional[pd.DataFrame] = None,
+) -> Dict[str, Any]:
     windows = _assign_splits(load_windows() if windows is None else windows)
     commissioned = _commissioned(windows)
     train = commissioned[commissioned["split"] == "train"]
@@ -313,14 +346,18 @@ def _delta_matrix(frame: pd.DataFrame) -> np.ndarray:
     return frame[DELTA_FEATURES].to_numpy(dtype=float)
 
 
-def _fit_anomaly(train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame) -> Dict[str, Any]:
+def _fit_anomaly(
+    train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame
+) -> Dict[str, Any]:
     # Baseline rows sit on the median by construction. Fitting on them teaches
     # the forest that any ordinary normal fluctuation is an outlier.
     normal_train = train[(train["label"] == 0) & (train["role"] == "monitor")]
     if len(normal_train) < 20:
         normal_train = train[train["label"] == 0]
     scaler = StandardScaler().fit(_delta_matrix(normal_train))
-    model = IsolationForest(n_estimators=200, contamination="auto", random_state=42, n_jobs=1)
+    model = IsolationForest(
+        n_estimators=200, contamination="auto", random_state=42, n_jobs=1
+    )
     model.fit(scaler.transform(_delta_matrix(normal_train)))
 
     def _rates(frame: pd.DataFrame) -> Dict[int, float]:
@@ -365,16 +402,24 @@ def _fit_anomaly(train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame) -> 
                 "samples": samples,
             }
         )
-    return _summarize("anomaly_detection", scenarios, {"validation_median_recall": best_score})
+    return _summarize(
+        "anomaly_detection", scenarios, {"validation_median_recall": best_score}
+    )
 
 
-def _fit_failure(train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame) -> Dict[str, Any]:
+def _fit_failure(
+    train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame
+) -> Dict[str, Any]:
     def _target(frame: pd.DataFrame) -> np.ndarray:
         labels = frame["label"].to_numpy()
         return ((labels >= 1) & (labels <= 109)).astype(int)
 
     fit_rows = pd.concat([train, val], ignore_index=True)
-    fit_rows = fit_rows[fit_rows["role"] == "monitor"] if "role" in fit_rows.columns else fit_rows
+    fit_rows = (
+        fit_rows[fit_rows["role"] == "monitor"]
+        if "role" in fit_rows.columns
+        else fit_rows
+    )
     fit_rows = fit_rows[~fit_rows["label"].isin(UNSCORED_LABELS)]
     y_fit = _target(fit_rows)
     monitor_test = test[test["role"] == "monitor"] if "role" in test.columns else test
@@ -447,7 +492,9 @@ def _fit_forecast() -> Dict[str, Any]:
         scenarios.append(
             {
                 "scenario": name,
-                "passed": bool(mae <= max(persistence_mae * 1.05, persistence_mae + 50.0)),
+                "passed": bool(
+                    mae <= max(persistence_mae * 1.05, persistence_mae + 50.0)
+                ),
                 "metric": "mae_pa",
                 "value": mae,
                 "threshold": max(persistence_mae * 1.05, persistence_mae + 50.0),
@@ -472,7 +519,9 @@ def _pressure_series(paths: Sequence[Path]) -> np.ndarray:
     return np.concatenate(chunks)
 
 
-def _lag_matrix(series: np.ndarray, lags: Sequence[int]) -> Tuple[np.ndarray, np.ndarray]:
+def _lag_matrix(
+    series: np.ndarray, lags: Sequence[int]
+) -> Tuple[np.ndarray, np.ndarray]:
     max_lag = max(lags)
     rows, targets = [], []
     for index in range(max_lag, len(series)):
@@ -503,10 +552,14 @@ def _fit_federated(train: pd.DataFrame, test: pd.DataFrame) -> Dict[str, Any]:
     usable = train[train["label"].isin([0] + list(range(1, 10)))]
     coordinator = FederatedLearningCoordinator()
     for well, group in usable.groupby("well"):
-        labels = ((group["label"].to_numpy() >= 1) & (group["label"].to_numpy() <= 9)).astype(int)
+        labels = (
+            (group["label"].to_numpy() >= 1) & (group["label"].to_numpy() <= 9)
+        ).astype(int)
         if len(np.unique(labels)) < 2 or len(group) < 8:
             continue
-        model = LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42)
+        model = LogisticRegression(
+            max_iter=1000, class_weight="balanced", random_state=42
+        )
         model.fit(_x(group), labels)
         weights = model.coef_[0].tolist() + [float(model.intercept_[0])]
         if len(weights) != WEIGHT_DIM:
@@ -528,7 +581,9 @@ def _fit_federated(train: pd.DataFrame, test: pd.DataFrame) -> Dict[str, Any]:
     for well, group in test_events.groupby("well"):
         design = _x(group)
         predicted = (design @ weights[:-1] + weights[-1] >= 0).astype(int)
-        truth = ((group["label"].to_numpy() >= 1) & (group["label"].to_numpy() <= 9)).astype(int)
+        truth = (
+            (group["label"].to_numpy() >= 1) & (group["label"].to_numpy() <= 9)
+        ).astype(int)
         if len(np.unique(truth)) < 2:
             continue
         accuracy = float((predicted == truth).mean())
@@ -545,7 +600,10 @@ def _fit_federated(train: pd.DataFrame, test: pd.DataFrame) -> Dict[str, Any]:
     return _summarize(
         "federated_learning",
         scenarios,
-        {"global_accuracy": aggregated["global_accuracy"], "nodes": len(coordinator.nodes)},
+        {
+            "global_accuracy": aggregated["global_accuracy"],
+            "nodes": len(coordinator.nodes),
+        },
     )
 
 
@@ -584,7 +642,11 @@ def _fit_rul(windows: pd.DataFrame) -> Dict[str, Any]:
         x_train, (x_test,) = _impute(_delta_matrix(train), [_delta_matrix(held)])
         scaler = StandardScaler().fit(x_train)
         model = RandomForestRegressor(
-            n_estimators=120, max_depth=12, min_samples_leaf=2, random_state=42, n_jobs=1
+            n_estimators=120,
+            max_depth=12,
+            min_samples_leaf=2,
+            random_state=42,
+            n_jobs=1,
         )
         model.fit(scaler.transform(x_train), train["rul_seconds"])
         predicted = model.predict(scaler.transform(x_test))
@@ -610,7 +672,9 @@ def _fit_rul(windows: pd.DataFrame) -> Dict[str, Any]:
     return _summarize("rul", scenarios, {"mae_seconds": maes})
 
 
-def _summarize(name: str, scenarios: List[Dict[str, Any]], metrics: Dict[str, Any]) -> Dict[str, Any]:
+def _summarize(
+    name: str, scenarios: List[Dict[str, Any]], metrics: Dict[str, Any]
+) -> Dict[str, Any]:
     passed = sum(1 for row in scenarios if row["passed"])
     total = len(scenarios)
     coverage = (passed / total) if total else 0.0

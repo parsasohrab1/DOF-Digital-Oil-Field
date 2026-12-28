@@ -11,6 +11,7 @@ Verifies (via TestClient, same approach as the existing test suite) that:
   * edge cases: missing feature keys, out-of-range values, short history.
 Run:  python -m pytest tests/test_ml_real_integration.py --noconftest --override-ini="addopts=" -p no:ddtrace
 """
+
 import gzip
 import importlib.util
 import sys
@@ -60,7 +61,15 @@ def _normal_pump_row():
 
 def _normal_esp_row():
     df = pd.read_csv(CLEANED / "esp_features_clean.csv")
-    feat = ["median(8,13)", "rms(98,102)", "median(98,102)", "peak1x", "peak2x", "a", "b"]
+    feat = [
+        "median(8,13)",
+        "rms(98,102)",
+        "median(98,102)",
+        "peak1x",
+        "peak2x",
+        "a",
+        "b",
+    ]
     return {f: float(v) for f, v in df[feat].iloc[0].items()}
 
 
@@ -81,9 +90,14 @@ def test_models_loaded_from_local(client):
 
 
 def test_infer_anomaly(client):
-    r = client.post("/infer", json={
-        "sensor_id": "PUMP-01", "features": _normal_pump_row(),
-        "model_type": "anomaly_detection"})
+    r = client.post(
+        "/infer",
+        json={
+            "sensor_id": "PUMP-01",
+            "features": _normal_pump_row(),
+            "model_type": "anomaly_detection",
+        },
+    )
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["model_type"] == "anomaly_detection"
@@ -91,9 +105,14 @@ def test_infer_anomaly(client):
 
 
 def test_infer_failure(client):
-    r = client.post("/infer", json={
-        "sensor_id": "ESP-01", "features": _normal_esp_row(),
-        "model_type": "failure_prediction"})
+    r = client.post(
+        "/infer",
+        json={
+            "sensor_id": "ESP-01",
+            "features": _normal_esp_row(),
+            "model_type": "failure_prediction",
+        },
+    )
     assert r.status_code == 200, r.text
     body = r.json()
     assert "failure_probability" in body
@@ -101,9 +120,14 @@ def test_infer_failure(client):
 
 def test_forecast_derived_confidence(client):
     series = pd.read_csv(CLEANED / "pump_forecast_series.csv")["value"].values
-    r = client.post("/forecast", json={
-        "sensor_id": "PUMP-01", "historical_data": series[:60].tolist(),
-        "forecast_steps": 3})
+    r = client.post(
+        "/forecast",
+        json={
+            "sensor_id": "PUMP-01",
+            "historical_data": series[:60].tolist(),
+            "forecast_steps": 3,
+        },
+    )
     assert r.status_code == 200, r.text
     body = r.json()
     assert len(body["predictions"]) == 3
@@ -117,19 +141,29 @@ def test_infer_missing_feature_keys(client):
     row = _normal_esp_row()
     # drop one key
     row.pop("b", None)
-    r = client.post("/infer", json={
-        "sensor_id": "ESP-01", "features": row, "model_type": "failure_prediction"})
+    r = client.post(
+        "/infer",
+        json={
+            "sensor_id": "ESP-01",
+            "features": row,
+            "model_type": "failure_prediction",
+        },
+    )
     assert r.status_code == 200, r.text
 
 
 def test_forecast_short_history(client):
-    r = client.post("/forecast", json={
-        "sensor_id": "X", "historical_data": [1.0, 2.0], "forecast_steps": 1})
+    r = client.post(
+        "/forecast",
+        json={"sensor_id": "X", "historical_data": [1.0, 2.0], "forecast_steps": 1},
+    )
     # short history < seq_length => 400 ValueError
     assert r.status_code in (400, 422, 503), r.text
 
 
 def test_infer_unknown_model_type(client):
-    r = client.post("/infer", json={
-        "sensor_id": "X", "features": {"a": 1.0}, "model_type": "nonexistent"})
+    r = client.post(
+        "/infer",
+        json={"sensor_id": "X", "features": {"a": 1.0}, "model_type": "nonexistent"},
+    )
     assert r.status_code == 400

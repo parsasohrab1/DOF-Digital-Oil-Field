@@ -83,7 +83,12 @@ def test_single_step():
         sequence_length=20, forecast_horizon=1, n_features=1, model_type="stacked_lstm"
     )
     metrics = model.train(
-        X_train=X, y_train=y_1d, epochs=15, batch_size=32, validation_split=0.2, verbose=0
+        X_train=X,
+        y_train=y_1d,
+        epochs=15,
+        batch_size=32,
+        validation_split=0.2,
+        verbose=0,
     )
     ok = (
         model.is_trained
@@ -96,7 +101,7 @@ def test_single_step():
         "single_step_training",
         ok,
         f"epochs={metrics['epochs_trained']}, train_loss={metrics['train_loss']:.4f}, "
-        f"ckpt={'exists' if os.path.exists(metrics.get('checkpoint_path','')) else 'MISSING'}",
+        f"ckpt={'exists' if os.path.exists(metrics.get('checkpoint_path', '')) else 'MISSING'}",
         metrics,
     )
     return model, X, y
@@ -110,7 +115,9 @@ def test_multi_step():
     seq_len, horizon = 24, 4
     X, y = make_sequences(data, seq_len, horizon)
     model = lstm_mod.AdvancedLSTMModel(
-        sequence_length=seq_len, forecast_horizon=horizon, n_features=1,
+        sequence_length=seq_len,
+        forecast_horizon=horizon,
+        n_features=1,
         model_type="stacked_lstm",
     )
     metrics = model.train(
@@ -141,11 +148,18 @@ def test_3d_target():
     # Construct a 3D target by stacking the series and a lagged copy as 2 channels.
     y3d = np.stack([y2d, np.roll(y2d, 1, axis=0)], axis=-1).astype("float32")
     model = lstm_mod.AdvancedLSTMModel(
-        sequence_length=seq_len, forecast_horizon=horizon, n_features=1,
+        sequence_length=seq_len,
+        forecast_horizon=horizon,
+        n_features=1,
         model_type="stacked_lstm",
     )
     metrics = model.train(
-        X_train=X, y_train=y3d, epochs=10, batch_size=32, validation_split=0.2, verbose=0
+        X_train=X,
+        y_train=y3d,
+        epochs=10,
+        batch_size=32,
+        validation_split=0.2,
+        verbose=0,
     )
     ok = (
         model.is_trained
@@ -175,13 +189,20 @@ def test_external_validation():
     # Pass X_val as 2D to exercise the reshape-before-allocate fix.
     X_val_2d = X_va.reshape(X_va.shape[0], -1)
     model = lstm_mod.AdvancedLSTMModel(
-        sequence_length=seq_len, forecast_horizon=horizon, n_features=1,
+        sequence_length=seq_len,
+        forecast_horizon=horizon,
+        n_features=1,
         model_type="stacked_lstm",
     )
     try:
         metrics = model.train(
-            X_train=X_tr, y_train=y_tr, X_val=X_val_2d, y_val=y_va,
-            epochs=10, batch_size=32, verbose=0,
+            X_train=X_tr,
+            y_train=y_tr,
+            X_val=X_val_2d,
+            y_val=y_va,
+            epochs=10,
+            batch_size=32,
+            verbose=0,
         )
         ok = (
             model.is_trained
@@ -206,7 +227,9 @@ def test_external_validation():
 def test_attention_softmax_axis():
     seq_len, n_features = 20, 1
     model = lstm_mod.AdvancedLSTMModel(
-        sequence_length=seq_len, forecast_horizon=4, n_features=n_features,
+        sequence_length=seq_len,
+        forecast_horizon=4,
+        n_features=n_features,
         model_type="attention",
     )
     model.output_dim = 4
@@ -219,12 +242,14 @@ def test_attention_softmax_axis():
     # Softmax across time => weights for each sample sum to ~1.0 over the time axis.
     sums = attn.reshape(5, seq_len).sum(axis=1)
     all_one = np.allclose(sums, 1.0, atol=1e-5)
-    not_uniform = not np.allclose(attn, attn[0, 0, 0])  # not all-equal (would be the bug)
+    not_uniform = not np.allclose(
+        attn, attn[0, 0, 0]
+    )  # not all-equal (would be the bug)
     ok = bool(all_one and not_uniform)
     record(
         "attention_softmax_time_axis",
         ok,
-        f"sums_over_time={np.round(sums,4).tolist()}, "
+        f"sums_over_time={np.round(sums, 4).tolist()}, "
         f"weights_min={float(attn.min()):.4f}, weights_max={float(attn.max()):.4f}",
         {
             "sums_over_time": sums.tolist(),
@@ -240,7 +265,9 @@ def test_attention_training():
     seq_len, horizon = 20, 3
     X, y = make_sequences(data, seq_len, horizon)
     model = lstm_mod.AdvancedLSTMModel(
-        sequence_length=seq_len, forecast_horizon=horizon, n_features=1,
+        sequence_length=seq_len,
+        forecast_horizon=horizon,
+        n_features=1,
         model_type="attention",
     )
     metrics = model.train(
@@ -308,7 +335,7 @@ def test_save_load(model, X):
         "save_load_roundtrip",
         ok,
         f"file_size={os.path.getsize(path) if exists else 0}B, "
-        f"pred_match={match}, before={np.round(pred_before,3).tolist()}",
+        f"pred_match={match}, before={np.round(pred_before, 3).tolist()}",
     )
 
 
@@ -323,12 +350,18 @@ def test_persistence_baseline():
     X_tr, X_te = X[:split], X[split:]
     y_tr, y_te = y[:split], y[split:]
     model = lstm_mod.AdvancedLSTMModel(
-        sequence_length=seq_len, forecast_horizon=horizon, n_features=1,
+        sequence_length=seq_len,
+        forecast_horizon=horizon,
+        n_features=1,
         model_type="stacked_lstm",
     )
     model.train(
-        X_train=X_tr, y_train=y_tr, epochs=25, batch_size=32,
-        validation_split=0.1, verbose=0,
+        X_train=X_tr,
+        y_train=y_tr,
+        epochs=25,
+        batch_size=32,
+        validation_split=0.1,
+        verbose=0,
     )
     # LSTM MAE over the test set (direct multi-step: one pass per test window).
     preds_scaled = []

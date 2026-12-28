@@ -50,20 +50,30 @@ def main():
     X_tr, X_te = X[:split], X[split:]
     y_tr, y_te = y[:split], y[split:]
 
-    print(f"series range: train y [{y_tr.min():.2f}, {y_tr.max():.2f}]; "
-          f"test y [{y_te.min():.2f}, {y_te.max():.2f}]")
+    print(
+        f"series range: train y [{y_tr.min():.2f}, {y_tr.max():.2f}]; "
+        f"test y [{y_te.min():.2f}, {y_te.max():.2f}]"
+    )
     frac_test_above_train_max = float(np.mean(y_te > y_tr.max()))
     frac_test_below_train_min = float(np.mean(y_te < y_tr.min()))
-    print(f"test targets above train max: {frac_test_above_train_max:.1%}; "
-          f"below train min: {frac_test_below_train_min:.1%}")
+    print(
+        f"test targets above train max: {frac_test_above_train_max:.1%}; "
+        f"below train min: {frac_test_below_train_min:.1%}"
+    )
 
     model = lstm_mod.AdvancedLSTMModel(
-        sequence_length=seq_len, forecast_horizon=horizon, n_features=1,
+        sequence_length=seq_len,
+        forecast_horizon=horizon,
+        n_features=1,
         model_type="stacked_lstm",
     )
     model.train(
-        X_train=X_tr, y_train=y_tr, epochs=60, batch_size=32,
-        validation_split=0.1, verbose=0,
+        X_train=X_tr,
+        y_train=y_tr,
+        epochs=60,
+        batch_size=32,
+        validation_split=0.1,
+        verbose=0,
     )
 
     # LSTM predictions on train and test.
@@ -86,14 +96,20 @@ def main():
     persist_mae_te = mae(persist_te, y_te)
 
     print()
-    print(f"TRAIN: LSTM_MAE={lstm_mae_tr:.4f}  persistence_MAE={persist_mae_tr:.4f}  "
-          f"({'LSTM better' if lstm_mae_tr <= persist_mae_tr else 'LSTM WORSE'})")
-    print(f"TEST : LSTM_MAE={lstm_mae_te:.4f}  persistence_MAE={persist_mae_te:.4f}  "
-          f"({'LSTM better' if lstm_mae_te <= persist_mae_te else 'LSTM WORSE'})")
+    print(
+        f"TRAIN: LSTM_MAE={lstm_mae_tr:.4f}  persistence_MAE={persist_mae_tr:.4f}  "
+        f"({'LSTM better' if lstm_mae_tr <= persist_mae_tr else 'LSTM WORSE'})"
+    )
+    print(
+        f"TEST : LSTM_MAE={lstm_mae_te:.4f}  persistence_MAE={persist_mae_te:.4f}  "
+        f"({'LSTM better' if lstm_mae_te <= persist_mae_te else 'LSTM WORSE'})"
+    )
     print()
     print("sample test preds vs actuals (first 3 windows, 4 steps):")
     for i in range(3):
-        print(f"  pred={np.round(pred_te[i],2).tolist()}  actual={np.round(y_te[i],2).tolist()}")
+        print(
+            f"  pred={np.round(pred_te[i], 2).tolist()}  actual={np.round(y_te[i], 2).tolist()}"
+        )
 
     out = {
         "train_lstm_mae": lstm_mae_tr,
@@ -106,8 +122,9 @@ def main():
     os.makedirs("/home/z/my-project/work", exist_ok=True)
     with open("/home/z/my-project/work/lstm_persistence_diag.json", "w") as fh:
         import json
+
         json.dump(out, fh, indent=2)
-    print(f"\ndiag written to /home/z/my-project/work/lstm_persistence_diag.json")
+    print("\ndiag written to /home/z/my-project/work/lstm_persistence_diag.json")
 
 
 if __name__ == "__main__":

@@ -80,7 +80,9 @@ def fit_anomaly_model(frame: pd.DataFrame | None = None) -> Dict[str, Any]:
         return float((predicted == -1).mean())
 
     val_scores = model.score_samples(
-        scaler.transform(_matrix(pd.concat([val_normal, val_anomaly]), ANOMALY_FEATURES))
+        scaler.transform(
+            _matrix(pd.concat([val_normal, val_anomaly]), ANOMALY_FEATURES)
+        )
     )
     candidates = np.unique(np.quantile(val_scores, np.linspace(0.02, 0.98, 33)))
     best_params: Dict[str, float] = {"score_offset": float(model.offset_)}
@@ -106,7 +108,9 @@ def fit_anomaly_model(frame: pd.DataFrame | None = None) -> Dict[str, Any]:
     test = frame[frame["split"] == "test"]
     scenarios: List[Dict[str, Any]] = []
     for scenario, group in test.groupby("scenario"):
-        predicted = model.predict(scaler.transform(_matrix(group, ANOMALY_FEATURES))) == -1
+        predicted = (
+            model.predict(scaler.transform(_matrix(group, ANOMALY_FEATURES))) == -1
+        )
         expected = int(group["is_anomaly"].iloc[0])
         rate = float(predicted.mean())
         if expected == 0:
@@ -135,9 +139,7 @@ def fit_anomaly_model(frame: pd.DataFrame | None = None) -> Dict[str, Any]:
         "model": model,
         "scaler": scaler,
         "feature_names": list(ANOMALY_FEATURES),
-        "fill_values": {
-            name: float(train[name].median()) for name in ANOMALY_FEATURES
-        },
+        "fill_values": {name: float(train[name].median()) for name in ANOMALY_FEATURES},
         "params": best_params,
         "validation_score": best_score,
         "scenarios": scenarios,
@@ -235,7 +237,9 @@ def fit_failure_model(frame: pd.DataFrame | None = None) -> Dict[str, Any]:
     }
 
 
-def fit_rul_model(equipment_type: str, frame: pd.DataFrame | None = None) -> Dict[str, Any]:
+def fit_rul_model(
+    equipment_type: str, frame: pd.DataFrame | None = None
+) -> Dict[str, Any]:
     frame = build_rul_frame(equipment_type) if frame is None else frame
     features = rul_feature_names(equipment_type)
     train = frame[frame["split"] == "train"]
@@ -310,10 +314,16 @@ def _lag_frame(series: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         rows.append([series[index - lag] for lag in FORECAST_LAGS])
         targets.append(series[index])
         times.append(index)
-    return np.asarray(rows, dtype=float), np.asarray(targets, dtype=float), np.asarray(times)
+    return (
+        np.asarray(rows, dtype=float),
+        np.asarray(targets, dtype=float),
+        np.asarray(times),
+    )
 
 
-def fit_forecast_model(well_name: str, frame: pd.DataFrame | None = None) -> Dict[str, Any]:
+def fit_forecast_model(
+    well_name: str, frame: pd.DataFrame | None = None
+) -> Dict[str, Any]:
     frame = build_forecast_frame(well_name) if frame is None else frame
     series = frame["pressure"].to_numpy(dtype=float)
     splits = frame["split"].to_numpy()
@@ -331,7 +341,9 @@ def fit_forecast_model(well_name: str, frame: pd.DataFrame | None = None) -> Dic
     for alpha in (0.1, 1.0, 10.0):
         candidate = Ridge(alpha=alpha)
         candidate.fit(features[train_mask], targets[train_mask])
-        val_mae = mean_absolute_error(targets[val_mask], candidate.predict(features[val_mask]))
+        val_mae = mean_absolute_error(
+            targets[val_mask], candidate.predict(features[val_mask])
+        )
         if val_mae < best_val:
             best_val = float(val_mae)
             best_alpha = alpha
@@ -416,7 +428,12 @@ def fit_federated_models(frame: pd.DataFrame | None = None) -> Dict[str, Any]:
     }
 
 
-def _summarize(name: str, scenarios: List[Dict[str, Any]], metrics: Dict[str, Any], params: Dict[str, Any]) -> Dict[str, Any]:
+def _summarize(
+    name: str,
+    scenarios: List[Dict[str, Any]],
+    metrics: Dict[str, Any],
+    params: Dict[str, Any],
+) -> Dict[str, Any]:
     passed = sum(1 for row in scenarios if row["passed"])
     total = len(scenarios)
     return {
@@ -437,13 +454,28 @@ def evaluate_all(n_per_scenario: int = 160) -> Dict[str, Any]:
     federated_frame = build_federated_frame(n_per_scenario)
     anomaly = fit_anomaly_model(anomaly_frame)
     failure = fit_failure_model(failure_frame)
-    rul_parts = [fit_rul_model(equipment, build_rul_frame(equipment, n_per_scenario)) for equipment in RUL_EXTRA_FEATURES]
-    forecasts = [fit_forecast_model(well, build_forecast_frame(well)) for well in FORECAST_WELLS]
+    rul_parts = [
+        fit_rul_model(equipment, build_rul_frame(equipment, n_per_scenario))
+        for equipment in RUL_EXTRA_FEATURES
+    ]
+    forecasts = [
+        fit_forecast_model(well, build_forecast_frame(well)) for well in FORECAST_WELLS
+    ]
     federated = fit_federated_models(federated_frame)
 
     algorithms = [
-        _summarize("anomaly_detection", anomaly["scenarios"], anomaly["test_metrics"], anomaly["params"]),
-        _summarize("failure_prediction", failure["scenarios"], failure["test_metrics"], failure["params"]),
+        _summarize(
+            "anomaly_detection",
+            anomaly["scenarios"],
+            anomaly["test_metrics"],
+            anomaly["params"],
+        ),
+        _summarize(
+            "failure_prediction",
+            failure["scenarios"],
+            failure["test_metrics"],
+            failure["params"],
+        ),
     ]
     rul_scenarios: List[Dict[str, Any]] = []
     rul_metrics = {}
@@ -455,7 +487,10 @@ def evaluate_all(n_per_scenario: int = 160) -> Dict[str, Any]:
             "rul",
             rul_scenarios,
             rul_metrics,
-            {equipment: fitted["params"] for equipment, fitted in zip(RUL_EXTRA_FEATURES, rul_parts)},
+            {
+                equipment: fitted["params"]
+                for equipment, fitted in zip(RUL_EXTRA_FEATURES, rul_parts)
+            },
         )
     )
     forecast_scenarios: List[Dict[str, Any]] = []
@@ -488,7 +523,8 @@ def evaluate_all(n_per_scenario: int = 160) -> Dict[str, Any]:
         "scenarios_passed": passed,
         "scenarios_total": total,
         "coverage": coverage,
-        "passed": coverage >= COVERAGE_TARGET and all(item["meets_target"] for item in algorithms),
+        "passed": coverage >= COVERAGE_TARGET
+        and all(item["meets_target"] for item in algorithms),
         "algorithms": algorithms,
         "fitted": {
             "anomaly_detection": anomaly,

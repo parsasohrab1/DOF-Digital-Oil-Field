@@ -15,9 +15,15 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
-from sklearn.metrics import (accuracy_score, average_precision_score,
-                             f1_score, mean_absolute_error, mean_squared_error,
-                             precision_score, recall_score)
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    f1_score,
+    mean_absolute_error,
+    mean_squared_error,
+    precision_score,
+    recall_score,
+)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
@@ -33,8 +39,10 @@ except ImportError:  # pragma: no cover
     mlflow = None  # type: ignore
     MLFLOW_IMPORT_OK = False
     logger = logging.getLogger(__name__)
-    logger.info("mlflow not installed; model registry logging disabled. "
-                "Committed local artifacts will be used instead.")
+    logger.info(
+        "mlflow not installed; model registry logging disabled. "
+        "Committed local artifacts will be used instead."
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +59,7 @@ try:
     from tensorflow import keras
     from tensorflow.keras.models import Sequential
     from tensorflow.keras.layers import LSTM, Dense, Dropout
+
     if MLFLOW_IMPORT_OK:
         import mlflow.keras
 
@@ -83,17 +92,19 @@ _MODEL_GAUGES: Dict[str, Gauge] = {}
 # Cleaned training datasets live at `ml/datasets/cleaned/` and are used when
 # the in-service trainers are invoked (no more synthetic np.random defaults).
 # ---------------------------------------------------------------------------
-_REPO_ROOT = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..")
-) if os.path.isdir(
-    os.path.join(os.path.dirname(__file__), "..", "..", "ml")
-) else None
+_REPO_ROOT = (
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    if os.path.isdir(os.path.join(os.path.dirname(__file__), "..", "..", "ml"))
+    else None
+)
+
 
 def _repo_models_dir() -> Optional[str]:
     if _REPO_ROOT is None:
         return None
     p = os.path.join(_REPO_ROOT, "ml", "models")
     return p if os.path.isdir(p) else None
+
 
 def _repo_cleaned_dir() -> Optional[str]:
     if _REPO_ROOT is None:
@@ -147,31 +158,57 @@ def _load_real_training_data(model_key: str) -> Dict[str, Any]:
             f"Real training data for '{model_key}' is not available in this "
             f"environment (no ml/datasets/cleaned/). Load the committed "
             f"artifact via /models/reload instead, or deploy the cleaned "
-            f"datasets alongside the service to enable retraining.")
+            f"datasets alongside the service to enable retraining."
+        )
     if model_key == "anomaly_detection":
         import gzip
+
         with gzip.open(os.path.join(cd, "pump_sensor_clean.csv.gz"), "rt") as fh:
             df = pd.read_csv(fh)
         feat = [c for c in df.columns if c.startswith("sensor_")]
         X = df.loc[df.get("anomaly", 0) == 0, feat].values
-        return {"X_train": X, "feature_names": feat,
-                "origin": "pump_sensor (real)"}
+        return {"X_train": X, "feature_names": feat, "origin": "pump_sensor (real)"}
     if model_key == "failure_prediction":
         df = pd.read_csv(os.path.join(cd, "esp_features_clean.csv"))
-        feat = ["median(8,13)", "rms(98,102)", "median(98,102)",
-                "peak1x", "peak2x", "a", "b"]
+        feat = [
+            "median(8,13)",
+            "rms(98,102)",
+            "median(98,102)",
+            "peak1x",
+            "peak2x",
+            "a",
+            "b",
+        ]
         X = df[feat].values
         y = df["label_id"].values
-        return {"X_train": X, "y_train": y, "feature_names": feat,
-                "label_map": {"Normal": 0, "Unbalance": 1, "Faulty sensor": 2,
-                              "Rubbing": 3, "Misalignment": 4},
-                "origin": "esp_features (real)"}
+        return {
+            "X_train": X,
+            "y_train": y,
+            "feature_names": feat,
+            "label_map": {
+                "Normal": 0,
+                "Unbalance": 1,
+                "Faulty sensor": 2,
+                "Rubbing": 3,
+                "Misalignment": 4,
+            },
+            "origin": "esp_features (real)",
+        }
     if model_key == "time_series_forecast":
         df = pd.read_csv(os.path.join(cd, "pump_forecast_series.csv"))
-        s = (df.set_index(pd.to_datetime(df["timestamp"]))["value"]
-             .resample("10min").mean().ffill().bfill().values.astype("float32"))
-        return {"time_series_data": s.reshape(-1, 1),
-                "channel": "sensor_00", "origin": "pump_sensor (real)"}
+        s = (
+            df.set_index(pd.to_datetime(df["timestamp"]))["value"]
+            .resample("10min")
+            .mean()
+            .ffill()
+            .bfill()
+            .values.astype("float32")
+        )
+        return {
+            "time_series_data": s.reshape(-1, 1),
+            "channel": "sensor_00",
+            "origin": "pump_sensor (real)",
+        }
     raise RuntimeError(f"No real data mapping for model_key '{model_key}'.")
 
 
@@ -218,9 +255,14 @@ class MLflowModelManager:
             self.model_path = model_path
         except (OSError, PermissionError) as exc:
             fallback = _repo_models_dir() or os.path.join(
-                os.path.dirname(os.path.abspath(__file__)), "models_fallback")
-            logger.warning("Model path %s not writable (%s); falling back to %s",
-                           model_path, exc, fallback)
+                os.path.dirname(os.path.abspath(__file__)), "models_fallback"
+            )
+            logger.warning(
+                "Model path %s not writable (%s); falling back to %s",
+                model_path,
+                exc,
+                fallback,
+            )
             try:
                 os.makedirs(fallback, exist_ok=True)
             except OSError:
@@ -277,8 +319,9 @@ class MLflowModelManager:
             inlier_score = -model.decision_function(X_eval)
             y_pred_anom = (inlier_score >= thr).astype(int)
             y_true_anom = np.zeros(len(X_eval), dtype=int)  # eval is NORMAL
-            precision = float(precision_score(y_true_anom, y_pred_anom,
-                                              zero_division=0))
+            precision = float(
+                precision_score(y_true_anom, y_pred_anom, zero_division=0)
+            )
             recall = float(recall_score(y_true_anom, y_pred_anom, zero_division=0))
             f1 = float(f1_score(y_true_anom, y_pred_anom, zero_division=0))
             try:
@@ -293,33 +336,63 @@ class MLflowModelManager:
             _mlflow_log_metric("f1", f1)
             _mlflow_log_metric("pr_auc", pr_auc)
             _mlflow_log_metric("false_alarm_rate", far)
-            _mlflow_log_param("data_origin",
-                              "pump_sensor (real industrial)" if meta_feature_names
-                              else "caller-provided")
+            _mlflow_log_param(
+                "data_origin",
+                (
+                    "pump_sensor (real industrial)"
+                    if meta_feature_names
+                    else "caller-provided"
+                ),
+            )
 
             model_path = os.path.join(self.model_path, "anomaly_detection_v1")
             joblib.dump(model, model_path + ".pkl")
-            joblib.dump({"feature_names": meta_feature_names or [],
-                         "model_type": "isolation_forest",
-                         "threshold": thr,
-                         "metrics": {"precision": precision, "recall": recall,
-                                     "f1": f1, "pr_auc": pr_auc, "far": far,
-                                     "anomaly_rate": anomaly_rate},
-                         "data_origin": "pump_sensor (real)" if meta_feature_names
-                                        else "caller-provided"},
-                        model_path + "_meta.pkl")
+            joblib.dump(
+                {
+                    "feature_names": meta_feature_names or [],
+                    "model_type": "isolation_forest",
+                    "threshold": thr,
+                    "metrics": {
+                        "precision": precision,
+                        "recall": recall,
+                        "f1": f1,
+                        "pr_auc": pr_auc,
+                        "far": far,
+                        "anomaly_rate": anomaly_rate,
+                    },
+                    "data_origin": (
+                        "pump_sensor (real)"
+                        if meta_feature_names
+                        else "caller-provided"
+                    ),
+                },
+                model_path + "_meta.pkl",
+            )
             _mlflow_log_sklearn_model(model)
-            _mlflow_register(
-                f"runs:/{mlflow.active_run().info.run_id}/model", "anomaly-detection"
-            ) if MLFLOW_IMPORT_OK else None
+            (
+                _mlflow_register(
+                    f"runs:/{mlflow.active_run().info.run_id}/model",
+                    "anomaly-detection",
+                )
+                if MLFLOW_IMPORT_OK
+                else None
+            )
             self.models["anomaly_detection"] = model
             self._log_model_metrics(
-                "anomaly_detection", precision=precision, recall=recall,
-                f1=f1, pr_auc=pr_auc, false_alarm_rate=far,
+                "anomaly_detection",
+                precision=precision,
+                recall=recall,
+                f1=f1,
+                pr_auc=pr_auc,
+                false_alarm_rate=far,
                 anomaly_rate=anomaly_rate,
             )
-            logger.info("Anomaly model trained on real data: F1=%.3f PR-AUC=%.3f "
-                        "FAR=%.4f", f1, pr_auc, far)
+            logger.info(
+                "Anomaly model trained on real data: F1=%.3f PR-AUC=%.3f " "FAR=%.4f",
+                f1,
+                pr_auc,
+                far,
+            )
 
     def train_failure_prediction_model(
         self, X_train: np.ndarray = None, y_train: np.ndarray = None
@@ -334,7 +407,8 @@ class MLflowModelManager:
         meta_feature_names, meta_label_map = None, None
         if X_train is None or y_train is None:
             data = _load_real_training_data("failure_prediction")
-            X_all = data["X_train"]; y_all = data["y_train"]
+            X_all = data["X_train"]
+            y_all = data["y_train"]
             meta_feature_names = data["feature_names"]
             meta_label_map = data["label_map"]
         else:
@@ -342,15 +416,22 @@ class MLflowModelManager:
 
         # stratified held-out test split (leakage-safe)
         X_tr, X_te, y_tr, y_te = train_test_split(
-            X_all, y_all, test_size=0.2, random_state=42,
-            stratify=y_all if len(np.unique(y_all)) > 1 else None)
+            X_all,
+            y_all,
+            test_size=0.2,
+            random_state=42,
+            stratify=y_all if len(np.unique(y_all)) > 1 else None,
+        )
 
         with _mlflow_run("failure_prediction_training"):
             scaler = StandardScaler()
-            X_scaled = scaler.fit_transform(X_tr)   # fit on train only
+            X_scaled = scaler.fit_transform(X_tr)  # fit on train only
             model = RandomForestClassifier(
-                n_estimators=300, max_depth=12, class_weight="balanced",
-                random_state=42, n_jobs=-1,
+                n_estimators=300,
+                max_depth=12,
+                class_weight="balanced",
+                random_state=42,
+                n_jobs=-1,
             )
             model.fit(X_scaled, y_tr)
             X_te_s = scaler.transform(X_te)
@@ -358,16 +439,25 @@ class MLflowModelManager:
             acc = float(accuracy_score(y_te, pred))
             macro_f1 = float(f1_score(y_te, pred, average="macro", zero_division=0))
             w_f1 = float(f1_score(y_te, pred, average="weighted", zero_division=0))
-            p_macro = float(precision_score(y_te, pred, average="macro", zero_division=0))
+            p_macro = float(
+                precision_score(y_te, pred, average="macro", zero_division=0)
+            )
             r_macro = float(recall_score(y_te, pred, average="macro", zero_division=0))
             try:
                 proba = model.predict_proba(X_te_s)
                 from sklearn.preprocessing import label_binarize
+
                 classes = np.unique(y_all)
                 yb = label_binarize(y_te, classes=classes)
                 from sklearn.metrics import roc_auc_score
-                auc = float(roc_auc_score(yb, proba, multi_class="ovr",
-                                          average="weighted")) if len(classes) > 1 else 0.0
+
+                auc = (
+                    float(
+                        roc_auc_score(yb, proba, multi_class="ovr", average="weighted")
+                    )
+                    if len(classes) > 1
+                    else 0.0
+                )
             except Exception:
                 auc = 0.0
 
@@ -377,33 +467,55 @@ class MLflowModelManager:
             _mlflow_log_metric("precision_macro", p_macro)
             _mlflow_log_metric("recall_macro", r_macro)
             _mlflow_log_metric("roc_auc_ovr_weighted", auc)
-            _mlflow_log_param("data_origin",
-                              "esp_features (real)" if meta_feature_names
-                              else "caller-provided")
+            _mlflow_log_param(
+                "data_origin",
+                "esp_features (real)" if meta_feature_names else "caller-provided",
+            )
 
             model_path = os.path.join(self.model_path, "failure_prediction_v1")
             joblib.dump(model, model_path + "_model.pkl")
             joblib.dump(scaler, model_path + "_scaler.pkl")
-            joblib.dump({"feature_names": meta_feature_names or [],
-                         "label_map": meta_label_map or {},
-                         "model_type": "random_forest",
-                         "metrics": {"accuracy": acc, "macro_f1": macro_f1,
-                                     "weighted_f1": w_f1, "roc_auc": auc,
-                                     "precision_macro": p_macro,
-                                     "recall_macro": r_macro},
-                         "data_origin": "esp_features (real)" if meta_feature_names
-                                        else "caller-provided"},
-                        model_path + "_meta.pkl")
+            joblib.dump(
+                {
+                    "feature_names": meta_feature_names or [],
+                    "label_map": meta_label_map or {},
+                    "model_type": "random_forest",
+                    "metrics": {
+                        "accuracy": acc,
+                        "macro_f1": macro_f1,
+                        "weighted_f1": w_f1,
+                        "roc_auc": auc,
+                        "precision_macro": p_macro,
+                        "recall_macro": r_macro,
+                    },
+                    "data_origin": (
+                        "esp_features (real)"
+                        if meta_feature_names
+                        else "caller-provided"
+                    ),
+                },
+                model_path + "_meta.pkl",
+            )
             _mlflow_log_sklearn_model(model)
-            _mlflow_register(
-                f"runs:/{mlflow.active_run().info.run_id}/model", "failure-prediction"
-            ) if MLFLOW_IMPORT_OK else None
+            (
+                _mlflow_register(
+                    f"runs:/{mlflow.active_run().info.run_id}/model",
+                    "failure-prediction",
+                )
+                if MLFLOW_IMPORT_OK
+                else None
+            )
             self.models["failure_prediction"] = model
             self.scalers["failure_prediction"] = scaler
-            self._log_model_metrics("failure_prediction", accuracy=acc,
-                                    macro_f1=macro_f1, roc_auc=auc)
-            logger.info("Failure model trained on real data: acc=%.3f "
-                        "macroF1=%.3f AUC=%.3f", acc, macro_f1, auc)
+            self._log_model_metrics(
+                "failure_prediction", accuracy=acc, macro_f1=macro_f1, roc_auc=auc
+            )
+            logger.info(
+                "Failure model trained on real data: acc=%.3f " "macroF1=%.3f AUC=%.3f",
+                acc,
+                macro_f1,
+                auc,
+            )
 
     def _create_sequences(
         self, data: np.ndarray, seq_length: int
@@ -502,16 +614,22 @@ class MLflowModelManager:
 
             # Derived confidence from validation MAE (scaled) — NOT hardcoded
             derived_conf = float(max(0.0, min(0.99, 1.0 - float(test_loss[1]) * 5.0)))
-            joblib.dump({"seq_length": seq_length,
-                         "forecast_horizon": forecast_horizon,
-                         "input_shape": (seq_length, 1),
-                         "channel": "sensor_00",
-                         "model_type": "stacked_lstm",
-                         "metrics": {"test_loss": float(test_loss[0]),
-                                     "test_mae": float(test_loss[1])},
-                         "derived_confidence": derived_conf,
-                         "data_origin": "pump_sensor (real)"},
-                        model_path + "_meta.pkl")
+            joblib.dump(
+                {
+                    "seq_length": seq_length,
+                    "forecast_horizon": forecast_horizon,
+                    "input_shape": (seq_length, 1),
+                    "channel": "sensor_00",
+                    "model_type": "stacked_lstm",
+                    "metrics": {
+                        "test_loss": float(test_loss[0]),
+                        "test_mae": float(test_loss[1]),
+                    },
+                    "derived_confidence": derived_conf,
+                    "data_origin": "pump_sensor (real)",
+                },
+                model_path + "_meta.pkl",
+            )
 
             # Log model to MLflow (guarded)
             _mlflow_log_keras_model(model)
@@ -608,16 +726,17 @@ class MLflowModelManager:
                 p = os.path.join(d, f"{base}_model.h5")
                 if os.path.exists(p) and TENSORFLOW_AVAILABLE:
                     try:
-                        from tensorflow import keras
                         m = keras.models.load_model(p, compile=False)
                         self._load_local_scaler("time_series_forecast")
                         self._load_local_lstm_params("time_series_forecast")
-                        logger.info("Loaded local Keras artifact for %s from %s",
-                                    model_key, p)
+                        logger.info(
+                            "Loaded local Keras artifact for %s from %s", model_key, p
+                        )
                         return m
                     except Exception as exc:
-                        logger.error("Local Keras load failed for %s: %s",
-                                     model_key, exc)
+                        logger.error(
+                            "Local Keras load failed for %s: %s", model_key, exc
+                        )
             else:
                 suffix = "_model.pkl" if model_key == "failure_prediction" else ".pkl"
                 p = os.path.join(d, f"{base}{suffix}")
@@ -626,8 +745,9 @@ class MLflowModelManager:
                         m = joblib.load(p)
                         if model_key == "failure_prediction":
                             self._load_local_scaler("failure_prediction")
-                        logger.info("Loaded local artifact for %s from %s",
-                                    model_key, p)
+                        logger.info(
+                            "Loaded local artifact for %s from %s", model_key, p
+                        )
                         return m
                     except Exception as exc:
                         logger.error("Local load failed for %s: %s", model_key, exc)
@@ -659,22 +779,32 @@ class MLflowModelManager:
                     if key == "failure_prediction":
                         self._load_local_scaler("failure_prediction")
                 self.models[key] = model
-                logger.info("Loaded model: %s (version: %s) from MLflow",
-                            model_name, version or "latest")
+                logger.info(
+                    "Loaded model: %s (version: %s) from MLflow",
+                    model_name,
+                    version or "latest",
+                )
                 return model
             except Exception as e:
-                logger.warning("MLflow load failed for %s (%s); trying local "
-                               "artifact fallback.", model_name, e)
+                logger.warning(
+                    "MLflow load failed for %s (%s); trying local "
+                    "artifact fallback.",
+                    model_name,
+                    e,
+                )
 
         # 2) Fallback: committed local artifact (real, pre-trained)
         model = self._load_local_model(key)
         if model is not None:
             self.models[key] = model
-            logger.info("Loaded REAL local model for %s (no MLflow registry).",
-                        model_name)
+            logger.info(
+                "Loaded REAL local model for %s (no MLflow registry).", model_name
+            )
         else:
-            logger.error("No model available for %s (registry + local both "
-                         "failed).", model_name)
+            logger.error(
+                "No model available for %s (registry + local both " "failed).",
+                model_name,
+            )
         return model
 
     def load_model_version(self, model_name: str, version: int) -> Optional[Any]:
@@ -706,17 +836,21 @@ class MLflowModelManager:
             key = MODEL_REGISTRY_TO_KEY.get(model_name, model_name)
             meta = self._load_local_meta(key) or {}
             loaded = key in self.models
-            return [{
-                "version": 1,
-                "run_id": "local",
-                "stage": "Production" if loaded else "None",
-                "status": "READY" if loaded else "MISSING",
-                "source": "ml/models (committed artifact)",
-                "created_at": None,
-                "metrics": meta.get("metrics", {}),
-                "params": {"data_origin": meta.get("data_origin", "unknown"),
-                           "model_type": meta.get("model_type", "unknown")},
-            }]
+            return [
+                {
+                    "version": 1,
+                    "run_id": "local",
+                    "stage": "Production" if loaded else "None",
+                    "status": "READY" if loaded else "MISSING",
+                    "source": "ml/models (committed artifact)",
+                    "created_at": None,
+                    "metrics": meta.get("metrics", {}),
+                    "params": {
+                        "data_origin": meta.get("data_origin", "unknown"),
+                        "model_type": meta.get("model_type", "unknown"),
+                    },
+                }
+            ]
         client = mlflow.tracking.MlflowClient()
         versions = client.search_model_versions(f"name='{model_name}'")
         versions_sorted = sorted(versions, key=lambda v: int(v.version), reverse=True)[
@@ -1122,8 +1256,10 @@ class MLflowModelManager:
                 "version": "local",
                 "stage": "Production" if key in self.models else "None",
                 "metrics": meta.get("metrics", {}),
-                "params": {"data_origin": meta.get("data_origin", "unknown"),
-                           "model_type": meta.get("model_type", "unknown")},
+                "params": {
+                    "data_origin": meta.get("data_origin", "unknown"),
+                    "model_type": meta.get("model_type", "unknown"),
+                },
                 "created_at": None,
             }
         return None
