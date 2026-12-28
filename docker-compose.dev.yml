@@ -1,5 +1,3 @@
-version: '3.8'
-
 # One env map for every application container. Auth, the gateway, and the
 # other services must share SECRET_KEY and INTERNAL_SERVICE_TOKEN or JWTs
 # and service-to-service calls fail. Host-side processes use
